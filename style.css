@@ -1,0 +1,414 @@
+/* ==========================================
+   AI Interview Prep Assistant
+   GitHub × Claude Premium Theme
+========================================== */
+
+:root{
+    --primary:#2563EB;
+    --primary-hover:#1D4ED8;
+
+    --card:#161B22;
+    --border:#30363D;
+
+    --text:#F0F6FC;
+    --muted:#8B949E;
+
+    --radius:14px;
+}
+
+/* Main layout */
+
+.block-container{
+    padding-top:2rem;
+    padding-bottom:2rem;
+    max-width:1350px;
+}
+
+/* Buttons */
+
+.stButton > button{
+
+    width:100%;
+    height:46px;
+
+    border-radius:12px;
+
+    background:var(--primary);
+
+    color:white;
+
+    font-weight:600;
+
+    border:none;
+
+    transition:all .25s ease;
+}
+
+.stButton > button:hover{
+
+    background:var(--primary-hover);
+
+    transform:translateY(-2px);
+
+    box-shadow:0 8px 20px rgba(37,99,235,.25);
+
+}
+
+/* Metric Cards */
+
+div[data-testid="metric-container"]{
+
+    background:var(--card);
+
+    border:1px solid var(--border);
+
+    border-radius:14px;
+
+    padding:18px;
+
+}
+
+/* Expanders */
+
+details{
+
+    border:1px solid var(--border);
+
+    border-radius:14px;
+
+    overflow:hidden;
+
+    margin-bottom:15px;
+
+}
+
+summary{
+
+    padding:15px;
+
+    font-weight:600;
+
+    font-size:16px;
+
+}
+
+/* Tabs */
+
+button[data-baseweb="tab"]{
+
+    font-size:16px;
+
+    font-weight:600;
+
+}
+
+/* Inputs */
+
+.stSelectbox,
+.stTextArea{
+
+    border-radius:12px;
+
+}
+
+/* Success/Error */
+
+.stAlert{
+
+    border-radius:12px;
+
+}
+
+.hero{
+
+    background:#161B22;
+
+    border:1px solid #30363D;
+
+    border-radius:18px;
+
+    padding:40px;
+
+    margin-bottom:30px;
+
+}
+
+.hero h1{
+    font-size:56px;
+    line-height:1.1;
+    margin-bottom:18px;
+}
+
+.subtitle{
+
+    color:#58A6FF;
+
+    font-size:24px;
+
+    font-weight:600;
+
+    margin-bottom:12px;
+
+}
+
+.hero p{
+
+    color:#8B949E;
+
+    font-size:17px;
+
+}
+
+.hero-features{
+
+    display:flex;
+
+    gap:18px;
+
+    margin-top:28px;
+
+    flex-wrap:wrap;
+
+}
+
+.hero-features span{
+
+    background:#0D1117;
+
+    border:1px solid #30363D;
+
+    padding:7px 14px;
+
+    border-radius:999px;
+
+    color:#58A6FF;
+
+    font-size:14px;
+
+    font-weight:500;
+
+}
+
+.hero-note{
+    margin-top:24px;
+    color:#8B949E;
+    font-size:14px;
+    line-height:1.6;
+    opacity:.8;
+}
+
+/* Tabs */
+
+button[data-baseweb="tab"]{
+    padding:14px 22px;
+    border-radius:10px 10px 0 0;
+    font-weight:600;
+    transition:.2s;
+}
+
+button[data-baseweb="tab"]:hover{
+    background:#21262D;
+}
+
+/* Premium Expander */
+
+details {
+    background: #161B22;
+    border:1px solid #3B434D;
+    border-radius: 14px;
+    margin-bottom: 18px;
+    transition: all 0.2s ease;
+}
+
+details:hover {
+    border-color: #58A6FF;
+    box-shadow: 0 6px 20px rgba(88,166,255,0.12);
+}
+
+summary {
+    padding: 18px;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+details[open] summary {
+    border-bottom: 1px solid #30363D;
+}
+
+/* Reduce spacing between sidebar widgets */
+
+section[data-testid="stSidebar"] .stSelectbox{
+    margin-bottom:0.4rem;
+}
+
+section[data-testid="stSidebar"] .stTextInput{
+    margin-bottom:0.4rem;
+}
+
+section[data-testid="stSidebar"] .stMarkdown{
+    margin-bottom:0.2rem;
+}
+
+section[data-testid="stSidebar"]{
+
+    border-right:1px solid #30363D;
+
+}
+
+section[data-testid="stSidebar"] h1,
+section[data-testid="stSidebar"] h2,
+section[data-testid="stSidebar"] h3{
+
+    color:white;
+
+}
+
+section[data-testid="stSidebar"]{
+
+    padding-top:0.5px;
+
+}
+
+/* Reduce metric value size */
+
+div[data-testid="stMetricValue"]{
+
+    font-size:2rem;
+
+}
+
+div[data-testid="stMetricLabel"]{
+
+    font-size:0.95rem;
+
+}
+
+/* ===========================
+   Interview Summary Cards
+=========================== */
+
+.summary-card{
+
+    background:#161B22;
+    border:1px solid #30363D;
+    border-radius:14px;
+    padding:20px;
+    height:110px;
+
+    transition:0.25s ease;
+
+}
+
+.summary-card:hover{
+    transform:translateY(-2px);
+    border-color:#58A6FF;
+    box-shadow:0 8px 24px rgba(88,166,255,.08);
+}
+
+.summary-title{
+
+    color:#8B949E;
+    font-size:14px;
+    margin-bottom:12px;
+
+}
+
+.summary-number{
+    color:#F0F6FC;
+    font-size:30px;
+    font-weight:700;
+}
+
+.summary-text{
+    color:#F0F6FC;
+    font-size:20px;
+    font-weight:600;
+}
+
+/* Reduce heading spacing */
+h2 {
+    margin-top: 0.5rem !important;
+    margin-bottom: 0.75rem !important;
+}
+
+.tip-card{
+    background:#161B22;
+    border:1px solid #30363D;
+    border-radius:12px;
+    padding:18px;
+    color:#E6EDF3;
+    line-height:1.7;
+}
+
+.tip-card strong{
+    color:#FFFFFF;
+    font-size:16px;
+}
+
+
+/* ===========================
+   Evaluation Score Card
+=========================== */
+
+.score-card{
+
+    background:#161B22;
+    border:1px solid #30363D;
+    border-radius:14px;
+
+    padding:22px;
+
+    margin-top:10px;
+    margin-bottom:22px;
+
+}
+
+.score-title{
+
+    color:#8B949E;
+    font-size:15px;
+
+}
+
+.score-value{
+
+    color:#F0F6FC;
+
+    font-size:42px;
+    font-weight:700;
+
+    margin-top:10px;
+
+}
+
+/* ===========================
+   Evaluation Header
+=========================== */
+
+.evaluation-header{
+
+    background:#161B22;
+    border:1px solid #30363D;
+    border-radius:14px;
+
+    padding:24px;
+
+    margin-bottom:22px;
+
+}
+
+.evaluation-header h2{
+
+    margin:0;
+    color:#F0F6FC;
+
+}
+
+.evaluation-header p{
+
+    margin-top:10px;
+    color:#8B949E;
+    line-height:1.6;
+
+}
