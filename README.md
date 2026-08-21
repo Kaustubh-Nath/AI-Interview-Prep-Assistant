@@ -2,6 +2,11 @@
 
 An AI-powered interview preparation platform built with **Python**, **Streamlit**, and **Groq Llama 3.3-70B**.
 
+## 🌐 Live Application
+
+The project is deployed and live on Streamlit:  
+👉**[Launch AI Interview Prep Assistant](https://ai-interview-prep-assistant-maayzc5gorqnxwpndtiksx.streamlit.app/)**
+
 
 ## 📌 Overview
 
