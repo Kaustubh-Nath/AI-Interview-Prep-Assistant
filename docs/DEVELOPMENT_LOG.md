@@ -77,3 +77,18 @@ The branch was `v2-development` tracking `origin/v2-development`; the pre-change
 ## Phase 8 — Stitch frontend
 
 Retained the supplied HTML and PNG references under `stitch-export/`. Rebuilt their layout patterns with reusable React features and replaced synthetic scores, outdated resume workflows and unsupported controls with API-backed screens. Chromium verified local account and profile workflows, and representative screenshots were inspected.
+
+
+## Phase 8.1 — Targeted cleanup and synchronization
+
+Preserved the Phase 6 checkpoint and the Phase 7 and 8 implementation. Verified the local recovery archive at `.phase1-tools/phase8.1-recovery.zip` before deleting files. The original Stitch export remains local for visual acceptance.
+
+| Item | Reason for removal | Safety evidence | Replacement |
+| --- | --- | --- | --- |
+| Tracked root terminal capture beginning with `ume analysis with manual candidate profiles` | Accidental terminal output | ANSI escape sequences, no code definitions or references, archived before removal | Git history and the recovery archive |
+| Pytest scratch directories, Python caches and `frontend/dist/` | Regenerable verification outputs | Explicit workspace paths and test-only SQLite fixtures. Standalone local databases and runtimes were retained. | Pytest and the Vite build |
+| Old PDF QA renderings and helper scripts, scope snapshots and trial FastAPI install directories | Superseded local QA artifacts | No project references. The Python fallback runner, its installed dependencies and wheels were retained. | Reproducible tests and the academic verification record |
+
+Windows denied access to ten ignored scratch directories. npm also left some locked native-package staging copies during tool restoration. The review found no active resume module or confirmed redundant runtime module to remove. No dependency manifest or lockfile changed.
+
+Verification passed with 15 targeted API tests, all 228 backend tests, all 11 frontend tests, TypeScript, ESLint and the production build. The backend used the existing Python 3.12.10 fallback. Git ignore rules now cover the legacy double-dot temporary directory and the original local Stitch export. Credential-pattern checks and the staged path review reported no matches requiring remediation.

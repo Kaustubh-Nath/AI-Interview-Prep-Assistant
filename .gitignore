@@ -16,6 +16,7 @@ __pycache__/
 # Testing and coverage
 .pytest_cache/
 .pytest-tmp/
+..pytest-tmp/
 .coverage
 htmlcov/
 
@@ -38,3 +39,6 @@ Thumbs.db
 *.sqlite-*
 *.sqlite3-*
 *.db-*
+
+# Keep the original design export local during visual acceptance.
+/stitch-export/
