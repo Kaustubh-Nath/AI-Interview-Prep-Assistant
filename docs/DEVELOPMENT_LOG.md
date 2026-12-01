@@ -117,3 +117,16 @@ The AST scan covered API, authentication, core, configuration, database, models,
 Bundle sizes use Vite's reported output, with totals summed across rounded chunks. SQLite measurements used 20 synthetic sessions with five evaluated questions each, three warmups and ten measured calls. The timing figures describe the local sample only. Repository counts exclude authentication. The existing persistence regression checks the authenticated path separately. Coverage, score formulas, authorization and Simulation visibility remain covered by the existing suites.
 
 Verification passed with 43 targeted backend tests, all 228 backend tests in 33.96 seconds, all 11 frontend tests, strict TypeScript, ESLint and the production build. PostgreSQL and live Groq were outside these measurements. The original charts chunk still loads separately at 130.60 kB gzip.
+
+
+### Phase 8.2 — Final directory review
+
+| Item | Reason |
+| --- | --- |
+| Obsolete offline PostgreSQL DDL export | Alembic can regenerate it from the preserved migrations. |
+| Standalone pip bootstrap script | The existing Python 3.12 fallback can already run pip. |
+| Vite build and caches, Python bytecode caches, and the final pytest scratch directory | Regenerable outputs removed after final verification. |
+
+The root Streamlit stylesheet, README screenshots, frontend hero asset, app entry point and shared prompts each have live references. No source directories or assets were relocated. Kept local databases, environments, verification tools, recovery archives and the original Stitch export. Archive the Stitch originals outside the repository once visual acceptance is complete. Windows denied removal of twelve older ignored pytest scratch directories and four ignored npm staging directories. The active installed packages and test environment were preserved.
+
+Final verification passed with 228 backend tests in 33.20 seconds, 11 frontend tests, TypeScript, ESLint and the Vite production build. The backend used the existing Python 3.12 fallback and a disposable system temporary directory.
