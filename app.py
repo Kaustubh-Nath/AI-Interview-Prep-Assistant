@@ -8,9 +8,13 @@ from config.settings import Settings, load_settings
 from core.exceptions import InterviewError
 from core.llm_client import GroqClient
 from models.schemas import QuestionGenerationResponse
+from services.analytics_history import capture_completed_sessions
 from services.answer_evaluator import evaluate_answer
 from services.question_generator import generate_questions
 from ui.candidate_intelligence import preserve_candidate_inputs, render_candidate_intelligence
+from ui.mock_interview import preserve_mock_inputs, render_mock_interview
+from ui.performance_analytics import render_performance_analytics
+from ui.practice_studio import preserve_practice_inputs, render_practice_studio
 
 
 def app_settings() -> Settings:
@@ -38,9 +42,18 @@ with Path(__file__).with_name("style.css").open(encoding="utf-8") as css:
     )
 
 preserve_candidate_inputs()
-workspace = st.sidebar.radio("Workspace", ["Interview Practice", "Candidate Intelligence"])
+preserve_practice_inputs()
+preserve_mock_inputs()
+capture_completed_sessions()
+workspace = st.sidebar.radio("Workspace", ["Interview Practice", "Candidate Intelligence", "Mock Interview", "Performance Analytics"])
 if workspace == "Candidate Intelligence":
     render_candidate_intelligence(app_settings)
+    st.stop()
+if workspace == "Performance Analytics":
+    render_performance_analytics()
+    st.stop()
+if workspace == "Mock Interview":
+    render_mock_interview(app_settings)
     st.stop()
 
 st.markdown("""
@@ -63,8 +76,7 @@ Generate personalised interview questions, practise your answers, and receive de
 </div>
 
 <p class="hero-note">
-Select your interview settings in the sidebar and click
-<strong> Start Interview</strong> to begin.
+Use Practice Studio for a guided session or Generate Questions for a quick question set.
 </p>
 
 </div>
@@ -74,10 +86,10 @@ Select your interview settings in the sidebar and click
 # st.sidebar.caption(" Built by Kaustubh Nath")
 
 # Sidebar
-st.sidebar.title(" Interview Settings")
+st.sidebar.title("Quick question settings")
 
 st.sidebar.markdown(
-    "Generate personalized interview questions and receive AI-powered feedback."
+    "These settings apply to the Generate Questions tab."
 )
 
 
@@ -121,7 +133,10 @@ difficulty = st.sidebar.selectbox(
 
 generate = st.sidebar.button(" Start Interview")
 
-tab1, tab2 = st.tabs([" Generate Questions", " Evaluate Answer"])
+studio, tab1, tab2 = st.tabs(["Practice Studio", "Generate Questions", "Evaluate Answer"])
+
+with studio:
+    render_practice_studio(app_settings)
 
 with tab1:
     st.subheader("Interview Questions")

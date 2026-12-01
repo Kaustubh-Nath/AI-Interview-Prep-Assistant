@@ -7,6 +7,7 @@ import streamlit as st
 from pydantic import ValidationError
 
 from config.settings import Settings
+from config.skill_catalog import SKILL_CATALOG
 from core.exceptions import InputError, InterviewError
 from core.llm_client import GroqClient
 from core.text import normalize_text, redact_contacts
@@ -16,19 +17,19 @@ from models.intelligence import (
 from services.job_analyzer import analyze_job
 from services.skill_matcher import match_candidate
 from services.skill_normalizer import normalize_skills, skill_key
+from services.skill_selection import (
+    ALL_CATEGORIES, MAX_CUSTOM_CHARS, MAX_SELECTED_SKILLS, PEOPLE_CATEGORY, ROLE_SUGGESTIONS,
+    merge_selection, parse_custom_skills, role_suggestions, search_catalog,
+)
 
 _PREFIX = "ci_"
-_SKILL_CHOICES = (
-    "Python", "SQL", "JavaScript", "TypeScript", "Java", "C#", "C++", "Go",
-    "HTML", "CSS", "React", "Node.js", "PostgreSQL", "MySQL", "Git", "Docker",
-    "AWS", "Pandas", "Machine Learning", "scikit-learn",
-)
 _NOTICE = (
     "Analysis sends the submitted job description to Groq. Common contact details are removed before "
     "sending. Review the text and remove confidential information first."
 )
 _PROFILE_KEYS = (
-    "ci_role", "ci_level", "ci_skills", "ci_company", "ci_topics", "ci_interpersonal",
+    "ci_role", "ci_level", "ci_skills", "ci_people_skills", "ci_company", "ci_topics",
+    "ci_skill_category", "ci_skill_query", "ci_skill_custom", "ci_skill_kind",
     "ci_achievements", "ci_absent", "ci_unknown", "ci_experience_scope", "ci_months",
     "ci_job_text", "ci_job_consent",
 )
@@ -105,6 +106,84 @@ def _background_entries(
     return rows
 
 
+def _save_skill_selection(technical: list[str], interpersonal: list[str]) -> None:
+    st.session_state["ci_skills"] = technical
+    st.session_state["ci_people_skills"] = interpersonal
+    st.session_state["ci_skill_previous"] = (technical, interpersonal)
+
+
+def _selection_changed() -> None:
+    try:
+        selection = merge_selection(
+            st.session_state.get("ci_skills", []), st.session_state.get("ci_people_skills", []),
+            (), interpersonal_default=False,
+        )
+    except InputError as error:
+        selection = st.session_state.get("ci_skill_previous", ([], []))
+        st.session_state["ci_skill_error"] = str(error)
+    _save_skill_selection(*selection)
+
+
+def _add_custom_skills() -> None:
+    try:
+        additions = parse_custom_skills(st.session_state.get("ci_skill_custom", ""))
+        selection = merge_selection(
+            st.session_state.get("ci_skills", []), st.session_state.get("ci_people_skills", []), additions,
+            interpersonal_default=st.session_state.get("ci_skill_kind") == PEOPLE_CATEGORY,
+        )
+    except InputError as error:
+        st.session_state["ci_skill_error"] = str(error)
+    else:
+        _save_skill_selection(*selection)
+        st.session_state["ci_skill_custom"] = ""
+
+
+def _clear_skills() -> None:
+    if st.session_state.get("ci_skill_clear_confirm"):
+        _save_skill_selection([], [])
+        st.session_state["ci_skill_clear_confirm"] = False
+
+
+def _skill_picker(role: str) -> tuple[list[str], list[str]]:
+    st.markdown("**Skills**")
+    if role_suggestions(role):
+        st.caption("Choose Role suggestions to see skills for your target role. Select any that apply.")
+    category_col, search_col = st.columns(2)
+    category = category_col.selectbox(
+        "Skill category", (ALL_CATEGORIES, ROLE_SUGGESTIONS, *SKILL_CATALOG), key="ci_skill_category",
+    )
+    query = search_col.text_input("Search skill catalog", key="ci_skill_query", max_chars=120)
+    suggested, people_suggested = search_catalog(category, query, role)
+    if category == ROLE_SUGGESTIONS and not role_suggestions(role):
+        st.caption("There are no suggestions for this role. Browse all categories or enter your own skills.")
+    elif query and not (suggested or people_suggested):
+        st.caption("No catalog skills match your search. You can add a custom skill below.")
+
+    skills = st.multiselect(
+        "Technical and domain skills", list(dict.fromkeys([*st.session_state.get("ci_skills", []), *suggested])),
+        accept_new_options=True, key="ci_skills", on_change=_selection_changed, max_selections=MAX_SELECTED_SKILLS,
+    )
+    interpersonal = st.multiselect(
+        "Interpersonal skills", list(dict.fromkeys([*st.session_state.get("ci_people_skills", []), *people_suggested])),
+        accept_new_options=True, key="ci_people_skills", on_change=_selection_changed, max_selections=MAX_SELECTED_SKILLS,
+    )
+    st.caption(f"{len(skills) + len(interpersonal)} selected · {len(skills)} technical/domain · {len(interpersonal)} interpersonal")
+    if skills or interpersonal:
+        clear_col, button_col = st.columns(2)
+        confirmed = clear_col.checkbox("Confirm clearing all selected skills", key="ci_skill_clear_confirm")
+        button_col.button("Clear all skills", on_click=_clear_skills, disabled=not confirmed)
+    st.text_area(
+        "Custom skills", key="ci_skill_custom", max_chars=MAX_CUSTOM_CHARS,
+        placeholder="Enter a skill, or paste multiple skills separated by commas or new lines.",
+    )
+    kind_col, add_col = st.columns(2)
+    kind_col.selectbox("Custom skill type", ("Technical and domain skills", PEOPLE_CATEGORY), key="ci_skill_kind")
+    add_col.button("Add Skill", on_click=_add_custom_skills)
+    if message := st.session_state.pop("ci_skill_error", None):
+        st.error(message)
+    return skills, interpersonal
+
+
 def _profile() -> None:
     st.subheader("Candidate profile")
     st.caption("Confirm your self-reported details before matching. A job description is optional.")
@@ -112,14 +191,10 @@ def _profile() -> None:
     role_col, level_col = st.columns(2)
     role = role_col.text_input("Target job role", key="ci_role", max_chars=240)
     level = level_col.selectbox("Experience level", EXPERIENCE_LEVELS, index=None, key="ci_level")
-    skills = st.multiselect(
-        "Technical skills", _SKILL_CHOICES, accept_new_options=True, key="ci_skills",
-        help="Select a skill or type a custom skill and press Enter. Remove skills by clicking ×.",
-    )
+    skills, interpersonal = _skill_picker(role)
     with st.expander("Optional background and preferences"):
         target_company = st.text_input("Target company", key="ci_company", max_chars=240)
         topics = st.text_area("Preferred interview topics", key="ci_topics", max_chars=3000, help="One per line.")
-        interpersonal = st.text_area("Interpersonal skills", key="ci_interpersonal", max_chars=3000, help="One per line.")
         background = {section: _background_entries(section, title, label, metadata)
                       for section, title, label, metadata in _BACKGROUND}
         achievements = st.text_area("Relevant achievements", key="ci_achievements", max_chars=6000, help="One per line.")
@@ -138,7 +213,7 @@ def _profile() -> None:
             profile = CandidateContext.model_validate({
                 "target_role": role, "experience_level": level, "target_company": target_company.strip() or None,
                 "technical_skills": [{"label": name} for name in skills],
-                "interpersonal_skills": [{"label": name} for name in _lines(interpersonal)],
+                "interpersonal_skills": [{"label": name} for name in interpersonal],
                 "achievements": [{"label": name} for name in _lines(achievements)],
                 "preferred_interview_topics": _lines(topics), "unknowns": _lines(unknowns),
                 "skills_not_held": _lines(absent), "experience_scope": scope.strip() or None,
@@ -149,7 +224,7 @@ def _profile() -> None:
             if "conflicting_skills" in codes:
                 st.error("Remove any skill listed both as held and as a confirmed gap.")
             else:
-                st.error("Enter a target role, select an experience level and add at least one technical skill. "
+                st.error("Enter a target role, select an experience level and add at least one technical or domain skill. "
                          "Complete the main field in each background entry and keep individual items within 240 characters.")
         else:
             if profile != prior:

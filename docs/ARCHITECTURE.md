@@ -104,3 +104,142 @@ flowchart LR
 ```
 
 The previous provider schema accepted generated labels and quotes. The resume-only provider contract now returns selectors. Job analysis and the interview request paths continue to use their original contracts. The candidate model retains the primary quote and optional supporting excerpts. Each request uses the existing centralized Groq client.
+
+## Phase 3 Practice Studio
+
+```mermaid
+flowchart LR
+    A[Practice configuration] --> B[Validate settings]
+    C[Confirmed profile and analyzed job] --> D[Opt-in context builder]
+    B --> E[Question service]
+    D --> E
+    E --> F[Shared Groq client]
+    F --> G[Validate structure, count and uniqueness]
+    G --> H[Practice session in Streamlit]
+    H --> I[One question and answer draft]
+    I --> J[Evaluation service with question rubric]
+    J --> F
+    F --> K[Validated practice feedback]
+    K --> H
+```
+
+```mermaid
+stateDiagram-v2
+    [*] --> Configure
+    Configure --> Active: Start and generation succeeds
+    Active --> Active: Navigate, skip, reveal or evaluate
+    Active --> Active: Replace unanswered questions after validation
+    Active --> Active: Failed request preserves existing work
+    Active --> Active: Explicit start replaces session after generation succeeds
+    Active --> Configure: Clear practice session
+```
+
+Candidate Intelligence, quick question generation and standalone evaluation retain their original paths. The studio has its own session keys and can run without candidate or job data. It stores the session configuration and a context fingerprint and rebuilds an opted-in payload from current inputs when needed.
+
+## Phase 3.1 skill catalog
+
+Candidate Intelligence reads curated catalog options and role mappings locally. The selector merges custom input into the same draft skill collections as catalog choices. Confirmation updates CandidateContext, invalidates outdated job matching and participates in the existing Studio context checks.
+
+## Phase 4 adaptive mock interview
+
+```mermaid
+flowchart LR
+    UI[Mock Interview workspace] --> S[Monotonic clock and validated session]
+    S --> P[Deterministic policy]
+    P --> Q[Shared question service]
+    UI --> E[Shared rubric evaluator]
+    Q --> G[Central Groq client]
+    E --> G
+    Q --> S
+    E --> S
+    S --> UI
+    S --> T[Completed summary and transcript]
+```
+
+```mermaid
+stateDiagram-v2
+    [*] --> Initializing
+    Initializing --> Generating
+    Generating --> Awaiting
+    Generating --> Error
+    Awaiting --> Evaluating
+    Awaiting --> Selecting: Skip
+    Evaluating --> Selecting: Valid feedback
+    Evaluating --> Error
+    Selecting --> Generating
+    Error --> Generating: Retry question
+    Error --> Evaluating: Retry saved answer
+    Awaiting --> Paused
+    Selecting --> Paused
+    Error --> Paused
+    Paused --> Awaiting: Resume previous state
+    Paused --> Selecting: Resume previous state
+    Paused --> Error: Resume previous state
+    Selecting --> Completed: Budget exhausted
+    Awaiting --> Completed: End or deadline
+    Generating --> Completed: Deadline
+    Evaluating --> Completed: Deadline
+```
+
+```mermaid
+flowchart TD
+    A[Start with explicit configuration] --> B[Generate one question]
+    B --> C[Submit or skip]
+    C -->|Submit| D[Evaluate against the rubric]
+    C -->|Skip| E[Check remaining budget]
+    D --> E
+    E -->|Available| F[Select difficulty, topic and strategy]
+    F --> B
+    E -->|Exhausted| G[Show summary and export]
+```
+
+Coaching pauses between evaluated turns for review. Simulation advances after evaluation and keeps results hidden while active. The diagrams show the primary transitions. Manual end and checked expiry can also terminate any active state. State and transcripts remain session-local.
+
+## Phase 5 performance analytics
+
+```mermaid
+flowchart LR
+    A[Practice or Mock answer] --> B[Existing Groq evaluator]
+    B --> C[Validated dimension assessments]
+    C --> D[Python weighted score]
+    D --> E[Session-local turns]
+    E --> F[Completed or finalized session snapshot]
+    F --> G[Performance Analytics]
+    G --> H[Plotly breakdowns and local metrics]
+    G --> I[Findings and learning roadmap]
+    G --> J[PDF and JSON]
+```
+
+```mermaid
+flowchart TD
+    S[Workspace rerun] --> A{Completed or finalized?}
+    A -->|Yes| B[Archive unique session ID]
+    A -->|No| C[Keep active or Simulation data private]
+    B --> D[Select a history session and filters]
+    D --> E[Calculate statistics and coverage]
+    E --> F[Compare comparable sessions and build roadmap]
+    F --> G{Include submitted answers?}
+    G -->|Explicit opt-in| H[Generate detailed exports in memory]
+    G -->|Default| I[Generate summary exports in memory]
+```
+
+Snapshots are independent of the live interview objects. A history clear keeps session-ID markers for the current Streamlit session so cleared entries do not reappear on rerun. Legacy scores remain overall-only. No analytics path sends data to Groq.
+
+## Proposed API and professional frontend
+
+The current implementation runs in Streamlit. The diagram below is a proposal for Phases 6 through 10.
+
+```mermaid
+flowchart LR
+    B[Proposed React and TypeScript frontend] --> A[Proposed FastAPI REST adapter]
+    S[Streamlit development and testing interface] --> L[Reusable Python services]
+    A --> L
+    L --> D[Proposed authenticated storage]
+    L --> G[Server-side Groq client]
+```
+
+During Phase 5 and the future Phase 6, keep evaluation, analytics, reporting, candidate management and interview orchestration reusable outside Streamlit wherever practical. Keep widget rendering and session-state access at the interface boundary. Service entry points should take explicit, validated inputs and return structured results or report bytes. Where persistence or identity is needed in Phase 6, make those dependencies explicit so the future API can supply them without embedding Streamlit behavior in business logic.
+
+Phase 7 proposes REST adapters for these service areas with server-side validation, authentication and authorization. Phase 8 proposes a browser client built with React, TypeScript, Vite and Tailwind CSS, using UI libraries chosen during that phase. Streamlit can remain available for development and regression checks. Phase 9 integrates and hardens the system before Phase 10 deploys it.
+
+The proposed browser client calls the application API. Groq requests stay behind the server-side client, and Groq credentials must never be included in frontend configuration, browser bundles, API responses or client logs.

@@ -41,3 +41,25 @@ Switched the resume path to deterministic retrieval with semantic classification
 The owner discontinued uploading, parsing and AI extraction after repeated live failures and the cost of maintaining the document pipeline. CI-BUG-001 is closed through feature discontinuation. The previous parser and hybrid tests are historical records. The project did not establish a successful live technical fix for the original resume.
 
 Replaced resume-assisted entry with a manual profile, retained optional job description analysis and removed the document-only dependencies. The narrower flow creates a profile without network calls, requires candidate confirmation and leaves Phase 3 for separate authorization.
+
+## Phase 3 Practice Studio
+
+The user confirmed Phase 2 manual verification after the scope revision and 92-test run. CI-BUG-001 remains closed through feature discontinuation.
+
+Added guided practice, opt-in personalization, structured feedback, navigation and bounded regeneration alongside the quick question and standalone evaluation tabs. Added mocked regressions for the phase. The first combined run passed 117 tests. A subsequent privacy refinement replaced stored personalization payloads with a fingerprint and added tests for cleared job context and question-only export. See [TESTING.md](TESTING.md) for final results.
+
+## Phase 3.1 — Expanded Skill Catalog and Custom Skill Management
+
+Expanded the existing native selector with a categorized catalog, search, local role suggestions, removable selections, confirmed clearing and custom bulk entry. Preserved manual profile confirmation and the Phase 3 opt-in personalization budget. See TESTING.md for executed regression results.
+
+## Phase 4 mock interview
+
+The recorded Phase 3.1 implementation run passed 130 tests in 10.61 seconds. The Phase 4 entry rerun passed 130 in 9.27 seconds before application changes. Added a session-based conversational mock interviewer with deterministic strategy, shared model services and structured completion export. See TESTING.md for final verification.
+
+## Phase 5 performance analytics
+
+The user reported 12 of 16 Phase 4 manual checks complete. Four remain pending. The pre-change regression rerun passed 158 tests in 21.65 seconds. Added rubric-based evaluation, completed-session analytics, comparisons, learning roadmaps and privacy-aware reports. Phase 5 verification is recorded separately in TESTING.md.
+
+## Project roadmap revision
+
+The owner approved planning for a dedicated professional frontend before deployment. The revised sequence places persistence in Phase 6, FastAPI in Phase 7, frontend development in Phase 8, integration and hardening in Phase 9, and deployment and final academic documentation in Phase 10. Phase 5 remains the authorized implementation scope. This was a documentation revision. Earlier implementation and verification records still describe their original work.

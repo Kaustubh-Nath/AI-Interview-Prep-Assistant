@@ -58,3 +58,34 @@ Phase 2 verification passed 99 automated tests. The original 55 Phase 1 tests al
 - Added a local manual profile with editable skills, typed background entries and candidate confirmation.
 - Retained optional job analysis, deterministic scoring and Interview Practice. Labels now distinguish assessment coverage from independently verified evidence.
 - Closed CI-BUG-001 through feature discontinuation and retained the historical record and previous test results.
+
+## Phase 3 Intelligent Practice Studio
+
+- Added configurable guided sessions and optional personalization from confirmed profile and analyzed job inputs.
+- Added structured questions and evaluation, draft retention, navigation, skipping, reference reveal and question-only JSON export.
+- Added deterministic duplicate checks, bounded response recovery, context-aware regeneration and local session clearing.
+- Preserved the quick question generator, standalone evaluator and revised Phase 2 candidate workspace. Recorded Phase 2 manual verification as user-confirmed.
+
+## Phase 3.1 Expanded Skill Catalog and Custom Skill Management
+
+- Added 217 predefined skills across 23 categories, plus local suggestions for 15 roles.
+- Added search and filtering, selected counts, confirmation before clearing, and custom single or bulk entry.
+- Retained confirmed-profile matching and Studio safeguards. Prioritized a preferred confirmed skill in the Studio personalization payload.
+
+## Phase 4 adaptive agentic mock interview
+
+- Added a conversational Mock Interview workspace, Coaching and Simulation modes, deterministic adaptive questions and local timed sessions.
+- Added guarded retries, pause/resume, context withdrawal protection and completed-session JSON export.
+- Preserved the earlier workspaces and arbitrary custom skill topics. No dependencies were added.
+
+## Phase 5 performance analytics and career intelligence
+
+- Added five weighted rubric definitions and deterministic dimension scoring for Practice and Mock turns.
+- Added local history, analytics, comparison, preparation indicators, skill findings and a prioritized learning roadmap.
+- Added PDF and JSON exports with opt-in submitted answers.
+- Recorded partial Phase 4 manual verification separately from automated tests.
+
+## Roadmap revision
+
+- Documented the proposed FastAPI and React architecture and the revised sequence through Phase 10.
+- Added guidance on service boundaries, Streamlit's development role and server-side Groq credentials. This revision changes documentation only.

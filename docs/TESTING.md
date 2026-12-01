@@ -86,3 +86,44 @@ Pytest collection before and after the revision confirmed 150 and 92 test identi
 | Added a retained-job source quote grounding case | 1 |
 
 Manual checks pending include confirming a profile using standard and custom skills, adding and removing optional background rows, navigating between workspaces, testing job analysis and match invalidation, clearing session data, and exercising the original interview flows. Confirm that the workspace exposes only Candidate Profile and Job Analysis and that a job description is optional.
+
+## Executed Phase 3 Practice Studio regression
+
+The requested command `.\venv\Scripts\python.exe -m pytest -q --basetemp=.\.pytest-tmp` passed **119 tests in 6.68 seconds**, including all 92 existing tests and 27 added cases. It emitted one existing AnyIO pytest plugin deprecation warning. Groq calls were mocked.
+
+| Area | Automated verification |
+| --- | --- |
+| Configuration and context | Invalid roles, levels, categories, difficulties and counts. Default five questions. Standalone and opted-in profile/job paths. Minimal payload and contact redaction. |
+| Generation | Technical and behavioral categories, local IDs, answer rubric validation, wrong count/category/difficulty, Unicode duplicate detection, known-question exclusion, recovery and bounded failure. |
+| Evaluation | Rubric and behavioral guidance, redaction, bounded invalid response recovery, blank input handling and failure preservation. |
+| Session and Streamlit | Single question visibility, reveal gate, navigation, skipping, saved drafts and feedback, no duplicate evaluation on reruns, workspace switching, regeneration, failed new session, clearing, context withdrawal and safe JSON export. |
+
+Phase 2 manual verification is user-confirmed. Phase 3 live verification is pending. For a manual run, start a default session without profile data, answer and evaluate a question, reveal another answer, navigate and regenerate unanswered questions. Verify that answers survive a workspace switch and a failed request. Then try a synthetic confirmed profile and job with consent, withdraw context, and check stale regeneration is blocked. Clear the session and check the quick question and standalone evaluation tabs.
+
+## Executed Phase 3.1 regression
+
+The requested command `.\venv\Scripts\python.exe -m pytest -q --basetemp=.\.pytest-tmp` passed **130 tests in 10.61 seconds** with one existing AnyIO pytest-plugin deprecation warning. All 119 existing regression cases were preserved; 11 were added. Cases cover catalog integrity, category and alias search, role suggestions and unknown roles, input limits, punctuation, bulk addition, removal, confirmed clearing, workspace retention, custom skill matching and preferred-topic personalization. Streamlit tests assert zero Groq client construction during catalog and profile actions. No live provider call was made.
+
+### Phase 4 entry baseline
+
+Before Phase 4 implementation, the same pytest command passed **130 tests in 9.27 seconds** with the existing AnyIO deprecation warning. The original Phase 3.1 result remains **130 tests in 10.61 seconds**.
+
+## Executed Phase 4 regression
+
+The entry baseline passed 130 tests in 9.27 seconds. The final run of `.\venv\Scripts\python.exe -m pytest -q --basetemp=.\.pytest-tmp` passed **158 tests in 9.17 seconds**, including all 130 previous tests and 28 new cases. One existing AnyIO pytest plugin deprecation warning was emitted. Groq requests were mocked. No live API verification was performed.
+
+New tests cover invalid configuration and state transitions, starting and adaptive questions, difficulty thresholds, follow-up limits, mixed coverage, normalized duplicates, question and time budgets, expiry during generation and evaluation, pause/resume, skipping, replay protection, operation-specific retry, privacy, topic selection with custom skills, context withdrawal, transcript export and safe replacement. Streamlit tests include a complete three-turn Simulation with scores hidden until completion and a Coaching flow that recovers after an authentication failure.
+
+Manual verification pending includes a timed Coaching session, a Simulation session, workspace switching with a draft, context withdrawal, and inspection of the completed JSON export.
+
+## Executed Phase 5 analytics regression
+
+The pre-change baseline passed 158 tests in 21.65 seconds. The final requested command `.\venv\Scripts\python.exe -m pytest -q --basetemp=.\.pytest-tmp` passed **195 tests in 13.78 seconds**, including all 158 existing tests and 37 new cases. One existing AnyIO pytest-plugin deprecation warning was emitted. All Groq requests were mocked. Existing evaluation fixtures were updated to provide the expected dimension response while preserving their behavioral assertions.
+
+Coverage includes rubric compatibility, weights, finite numeric boundaries, the 7.75 worked score, decimal adaptive thresholds, legacy scores, missing and skipped statuses, empty sessions, grouping, comparative eligibility, readiness, findings, roadmap, snapshot deduplication, status filters, privacy opt-in, long reports, completed-only Simulation visibility and zero model calls in analytics.
+
+Synthetic ReportLab summary and appendix reports rendered as two and four pages. Text extraction verified page numbers, literal markup handling and the default omission of the private answer. The rendered pages were visually inspected after adjusting the table-heading pagination. The renderer was a local QA-only tool. No renderer or deprecated upload parser was added to the application.
+
+Phase 4 manual verification remains **12 of 16 user-reported checks complete**. Phase 5 live Groq and Community Cloud verification remain pending.
+
+For a manual check, complete a synthetic Mock Interview or finalize Practice with skipped and unevaluated turns. Confirm separate coverage and score, check filters and a rubric breakdown, compare compatible or incompatible sessions, download both export formats with and without the appendix, and clear history. During an active Simulation, verify that the session is absent from analytics.

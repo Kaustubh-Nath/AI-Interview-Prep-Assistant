@@ -71,9 +71,21 @@ The test suite mocks Groq and uses synthetic answers. For optional live verifica
 
 See [architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md) and [changelog](docs/CHANGELOG.md).
 
+## Practice Studio
+
+In **Interview Practice**, open **Practice Studio**. Set a role, category, difficulty and question count. If you have a confirmed profile or analyzed job, you can opt to send selected context to Groq. Reference answers appear after evaluation or explicit reveal. You can navigate, skip, regenerate unanswered questions, download the question list or clear the session. The existing **Generate Questions** and **Evaluate Answer** tabs remain available.
+
+## Mock Interview
+
+Choose **Mock Interview** in the sidebar. Configure the role, mode, preferred topics and optional timer. Enter predefined or custom skills as topics. Coaching gives feedback after each evaluation. Simulation keeps feedback hidden until the end. The interviewer adapts difficulty and coverage to evaluated answers. You can pause, resume, skip, end and download a completed transcript. The transcript may contain your submitted answers.
+
+## Performance Analytics
+
+Complete a Mock Interview or select **Finalize for analytics** in Practice Studio. Open **Performance Analytics** to inspect scores, coverage, rubric dimensions, gaps and a learning roadmap. Compare compatible sessions in the current Streamlit history. PDF and JSON downloads exclude submitted answers by default. Analytics and exports run locally.
+
 ## Candidate intelligence
 
-Choose **Candidate Intelligence** in the sidebar. Enter a target job role, select an experience level and choose or type technical skills. Add optional background and preferences, then click **Save and confirm profile**. The profile is self-reported, stays in the current session and does not require an API key.
+Choose **Candidate Intelligence** in the sidebar. Enter a target job role, select an experience level and choose technical or domain skills. Browse 23 categories, search the catalog, or switch to Role suggestions for supported roles. Use **Custom skills** and **Add Skill** to add one skill or paste comma-separated or newline-separated entries. Interpersonal skills have a separate selector. Add optional background and preferences, then click **Save and confirm profile**. The profile is self-reported, stays in the current session and does not require an API key.
 
 A job description is optional. To compare one, open **Job Analysis**, review and approve the posting for transmission, then calculate compatibility. Assessment coverage shows the share of applicable criteria that could be assessed. Missing profile details remain unknown. Use **Interview Practice** in the sidebar with or without a profile or job description. See [the scoring algorithm](docs/ALGORITHMS.md).
 

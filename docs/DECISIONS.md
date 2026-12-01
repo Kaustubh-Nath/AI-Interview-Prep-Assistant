@@ -38,3 +38,29 @@ Use a separate wire schema with strict provider output on supported models and f
 Adopt manual, structured candidate input as the lasting project scope. Retire resume upload, parsing, extraction and reconstruction. This removes an unreliable source of live errors, reduces dependencies and eliminates network calls for profile creation. Record the closure of CI-BUG-001 as discontinuation.
 
 Keep optional job extraction, strict response validation and quote verification in the existing service. Preserve deterministic weighting and express candidate input as self-reported confirmation. Omitted skills remain unknown and project technologies do not imply proficiency. Interview Practice continues to work independently of Candidate Intelligence.
+
+## Phase 3 Practice Studio
+
+- Keep the quick practice tools available and reuse their services, client and validation.
+- Treat generated company tailoring as practice material. Never represent it as verified interview history.
+- Save answers, evaluation snapshots and reveal state per question. Only an explicit and successful new session can replace answered work.
+- Use deterministic duplicate keys and one retry for invalid model output. Avoid embeddings, persistent storage and analytics.
+- Keep a fingerprint rather than a second copy of the profile/job payload. If selected context changes or is withdrawn, protect existing questions and require a new session before rebuilding with it.
+
+## Phase 3.1 skill selection
+
+Keep curated catalog data separate from Streamlit controls. Use static role suggestions and reuse controlled alias normalization so catalog interactions never issue provider requests. Custom skills use the same model as catalog selections. No fuzzy merging is used. Preserve the existing matching invalidation and Studio context checks on profile confirmation.
+
+## Phase 4 orchestration
+
+Use Python for budgets, transition guards, score thresholds, coverage and next actions. This keeps policy explainable and testable without delegating control or requesting private reasoning from the model. Groq generates a question and evaluates a submitted answer against its rubric. Reuse shared validation, duplicate normalization, contact redaction and opt-in context selection.
+
+Store a fingerprint rather than duplicate profile data. An interview cannot reuse changed or revoked context. A new interview replaces existing work only after explicit confirmation and successful initial generation.
+
+## Phase 5 analytics decisions
+
+Let Groq assess dimensions and let Python score them from versioned weights. Keep old overall scores without generating missing dimensions. Archive completed or finalized work by session ID, separate from live workspaces. Limit comparisons to compatible samples and frame all scores as preparation feedback. Use local findings and activities for the roadmap, and default PDF and JSON exports to excluding submitted answers.
+
+## Roadmap revision after Phase 5
+
+Build a dedicated professional frontend before production deployment. Persistence and authentication come first, followed by the FastAPI adapter, the React frontend, full-stack integration and production deployment. These are proposed later phases. Keep Streamlit for development and testing where practical, and share validated Python services across interfaces. Groq remains server-side. See [ROADMAP.md](ROADMAP.md) and [ARCHITECTURE.md](ARCHITECTURE.md).

@@ -111,3 +111,44 @@ def job_analysis_prompt(redacted_text: str) -> str:
         "quote the whole requirement including minimum and scope.\n"
         "Input data JSON:\n" + json.dumps({"job_description": redacted_text}, ensure_ascii=False)
     )
+
+
+# Phase 3 Practice Studio templates, version 1.
+def practice_questions_prompt(configuration: dict, context: dict, excluded: list[str], count: int, *, strategy: dict[str, object] | None = None) -> str:
+    """Build a bounded guided-practice generation prompt."""
+    data = json.dumps({
+        "configuration": configuration, "confirmed_context": context,
+        "excluded_questions": excluded, "question_count": count,
+        **({"interview_strategy": strategy} if strategy is not None else {}),
+    }, ensure_ascii=False)
+    return (
+        ("Use the interview strategy when supplied. For a follow-up, ask a new question about its missing concept without giving the answer. " if strategy is not None else "")
+        + f"Generate exactly {count} distinct practice questions. Match the requested difficulty and category. "
+        "For Mixed, use appropriate concrete categories from Technical, Behavioral, HR, Situational and "
+        "Project-based. Use the selected topic when relevant. Use candidate background only as supplied. "
+        "If a question assumes experience the candidate may lack, frame it as a hypothetical. "
+        "Company context is for tailoring only. Never present questions as verified company questions. "
+        "Avoid excluded questions and duplicates. Return one JSON object with a questions array. "
+        "Each item has question, category, topic, difficulty, expected_concepts (1–6 short strings), "
+        "reference_answer (aim for 60 words), evaluation_criteria (1–6 short strings) and relevance "
+        "(one sentence). Do not supply IDs. "
+        "\nInput data JSON:\n" + data
+    )
+
+
+def practice_evaluation_prompt(question: dict, answer: str, *, weights: dict[str, int]) -> str:
+    """Request dimension assessments using the concrete question category's rubric."""
+    data = json.dumps({"question": question, "answer": answer, "rubric_weights_percent": weights}, ensure_ascii=False)
+    return (
+        "Evaluate this answer as interview preparation. Use the question's concepts, criteria and exact rubric dimension keys. "
+        "For each dimension return score (0 to 10, decimals allowed) and explanation. "
+        "Accept valid alternative approaches. Use category-appropriate feedback and ignore protected characteristics. "
+        "For behavioral questions use Situation, Task, Action and Result when helpful. Avoid forcing STAR "
+        "onto other questions; interpret setup and result in the context of the actual question. "
+        "Return one JSON object with dimensions, demonstrated_concepts, strengths, weaknesses, missing_concepts, "
+        "factual_corrections, clarity_and_relevance, recommendations and improved_answer. Do not return an overall score. "
+        "Use arrays of up to eight short strings for demonstrated_concepts, strengths, weaknesses, missing_concepts, "
+        "factual_corrections and recommendations. Include an actionable recommendation. Use strings for clarity_and_relevance "
+        "and improved_answer. Do not invent experience, metrics or hiring outcomes. Use clearly hypothetical examples if needed."
+        "\nInput data JSON:\n" + data
+    )

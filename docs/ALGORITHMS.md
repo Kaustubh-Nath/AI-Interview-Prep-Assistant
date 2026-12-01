@@ -92,3 +92,80 @@ calculate the existing weighted comparison using confirmed self-report and state
 ```
 
 The matching formulas and weights above remain unchanged. Assessment coverage is the proportion of applicable criteria assessable from the job requirements and confirmed candidate input. An unreported skill remains unknown. An explicit candidate-confirmed gap can be assessed as unmet. The job analyzer continues to verify each supporting quote against the submitted posting. It does not receive the candidate profile.
+
+## Phase 3 practice algorithms
+
+```text
+validate requested settings and build bounded, redacted optional context
+on explicit start, request exact question count from the shared provider
+validate shape, concrete categories, difficulty and uniqueness
+if valid, generate IDs and publish the session; otherwise retain existing work
+save drafts and results by question ID while moving through questions
+on evaluation, return cached feedback for the unchanged submitted answer
+otherwise validate feedback before replacing the previous result
+on regeneration, check current opt-in context fingerprint and replace only blank unanswered turns
+```
+
+Question keys apply NFKC normalization, case-folding, and removal of whitespace and sentence punctuation while keeping plus and hash characters. A set checks both batch duplicates and previously seen questions in the active session. The prompt includes up to 20 recent exclusions. Generation and evaluation each allow one response-repair attempt. Transport retries remain independently bounded by the shared Groq client.
+
+## Phase 3.1 skill selection
+
+Normalize filter text and exact role names with Unicode normalization, whitespace collapse and case-folding. Filter the selected category by substring or controlled alias. Role suggestions are a static mapping, and unknown roles return an empty suggestion list. Keep already selected labels in the multiselect options even when the filter changes.
+
+Split custom input by commas or newlines, validate the batch, and merge with stable normalized keys. Preserve punctuation and separate technical/domain skills from interpersonal skills. Limits are 4,096 characters and 40 entries per custom batch, 240 characters per skill and 100 selected skills total. Catalog skills follow their declared group. Other custom skills follow the chosen type. Only the explicit profile save confirms the draft.
+
+## Phase 4 adaptive policy
+
+| Condition | Default action |
+| --- | --- |
+| First question | Use starting difficulty and first eligible topic. |
+| Score 0–3 | Reduce difficulty or ask a foundation question at Beginner. Rotate where possible after an unsuccessful foundation turn. |
+| Score 4–6 with missing concepts and fewer than two consecutive follow-ups | Probe a missing concept at the same difficulty. |
+| Score 7–8, no actionable gap, or follow-up limit reached | Maintain difficulty and rotate topics or categories when useful. |
+| Score 9–10 | Increase one level when available. |
+| Skipped or unevaluated | Rotate coverage without awarding knowledge credit. |
+| Question or active time limit | Complete and retain current records. |
+
+Thresholds are configurable Python heuristics in `Policy`. Mixed interviews favor underrepresented categories. Topic selection favors topics without demonstrated coverage, then fewer question exposures. Demonstrated coverage requires an evaluation with a score of at least 7 and a nonempty demonstrated-concepts list.
+
+```text
+check the deadline and context fingerprint
+select and record one deterministic decision
+request one distinct question and validate it before consuming a slot
+save a submitted answer once by its active question ID
+evaluate against the current rubric
+if time expired, retain valid feedback and complete
+otherwise show Coaching feedback or advance Simulation
+retry only the saved failed operation when explicitly requested
+```
+
+The monotonic clock accumulates active time and stops accumulating while paused. Checks occur at interactions and before and after logical provider operations. An evaluation that returns successfully after the deadline is retained. A late question is discarded and no slot is consumed for it.
+
+## Phase 5 rubric and analytics methodology
+
+Rubric v1 uses the question's concrete category, including in Mixed interviews. These configurable preparation weights are heuristics. Add a new version when changing an established definition.
+
+| Category | Dimension weights |
+| --- | --- |
+| Technical | Technical accuracy 35%, relevance 20%, depth of knowledge 20%, clarity 15%, completeness 10% |
+| Behavioral | Situation and task 20%, action 30%, result 25%, relevance 15%, clarity 10% |
+| HR | Relevance 25%, specificity and examples 25%, clarity 20%, professional judgment 20%, completeness 10% |
+| Situational | Problem understanding 20%, decision-making 30%, reasoning 25%, feasibility 15%, clarity 10% |
+| Project-based | Technical understanding 25%, contribution 25%, implementation reasoning 20%, results and evaluation 20%, clarity 10% |
+
+The backend validates exact dimension keys, finite values from 0 to 10, and weights totaling 100. It calculates `Σ(weight × dimension score) / Σ(weight)` before display rounding. For Technical scores 8, 7, 6, 9 and 10 in table order, the numerator is 775 and the overall score is **7.75/10**, or **77.5%**. A model-supplied total does not determine the score. The session mean gives each successfully evaluated question equal weight. Median, extrema, and population standard deviation use the same valid scores. No score is imputed for missing, skipped or failed evaluations.
+
+Coverage is evaluated / presented × 100. Completion rate is (evaluated + skipped) / presented × 100. A Practice question is presented when first shown. A shown question replaced by regeneration remains a presentation. Question order follows presentation order. Topic groups normalize case and spacing, and skill groups also apply controlled aliases. Each question contributes to a single group within each breakdown. Dimension summaries group by category, version and dimension. Legacy overall-only entries do not contribute dimension values.
+
+The preparation indicator requires five evaluations and 60% coverage by default. It applies bands below 40%, 40–59.99…%, 60–79.99…% and at least 80% to the performance percentage. Ineligible samples are preliminary. Strength and improvement heuristics use means at least 8 and below 6, respectively. Findings are counted once per evaluated question. Single-question observations are preliminary. Confirmed gaps and unassessed skills stay distinct from interview-observed gaps.
+
+```text
+capture completed session if ID is new
+group evaluated scores and count unavailable statuses
+identify low scores, recurring missing concepts, corrections and demonstrated strengths
+rank per-topic actions by priority, supporting evaluation count and job relevance
+prefer specific concept or factual-correction objectives for equally supported findings
+compare only matching session types, roles, modes, starting difficulty and rubric mixes
+```
+
+Phase 4 originally used integer scores. Phase 5 permits decimals and preserves the exhaustive thresholds: at most 3, above 3 through 6, above 6 through 8, and above 8. No uncovered interval required a policy correction.

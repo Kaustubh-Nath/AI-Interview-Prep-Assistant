@@ -16,3 +16,28 @@
 - Matching uses controlled aliases and exact normalized labels or experience scope where appropriate. Related technologies and credentials do not automatically count as equivalents.
 - Compatibility is a preparation aid. Assessment coverage can be partial or unavailable. Neither metric estimates a hiring probability.
 - Preferred interview topics can inform recommendations from job matching. They do not automatically populate the existing Interview Practice screens.
+
+## Phase 3 Practice Studio limitations
+
+- State is local to the current Streamlit session. Closing or restarting it can lose current work.
+- Duplicate prevention detects exact and normalized matches. Semantic paraphrases may pass.
+- Company tailoring does not establish historical provenance. Evaluation and sample answers still require review for correctness.
+- Personalization uses a bounded subset and contact redaction is best effort. Review settings and answers before submission.
+- Practice scores are per-answer guidance. No readiness score or advanced analytics are implemented. Live Phase 3 and Community Cloud verification remain pending.
+
+## Phase 3.1 skill selection limitations
+
+The suggestions are curated, and exact normalized role names are used for role mappings. Similar job titles without a mapping still support search and custom entry. Matching recognizes only controlled aliases. Custom entries containing a comma cannot be kept as a single item through bulk input, but the native multiselect can add a single custom value directly. The Studio sends up to eight confirmed technical/domain skills when opted in and prioritizes the matching preferred topic.
+
+## Phase 4 mock interview
+
+Timers are observed at interactions and around requests. In-flight requests cannot be cancelled at the deadline. Session data can be lost when the Streamlit session ends. Normalized duplicate checks do not detect paraphrases. The adaptation thresholds are heuristics, and model feedback and company-tailored questions may require review. Transcript downloads may contain submitted answers. Scores describe practice responses and do not predict hiring outcomes. Phase 4 live verification remains pending.
+
+## Phase 5 analytics limitations
+
+- History is scoped to the current Streamlit session. Closing the session or restarting the app can lose it.
+- Samples and rubric weights are preparation heuristics. Comparisons remain descriptive even when the observed category, difficulty and rubric mixes match.
+- Skill performance represents a single tagged topic per question. A score cannot establish mastery.
+- Legacy or standalone scores lack dimensions. Standalone feedback has no question/session metadata and is outside the history.
+- PDF uses the bundled ReportLab Helvetica fonts, so unsupported writing systems may require future font coverage. Export feedback may contain excerpts even when the raw answer field is omitted.
+- Live Phase 5 verification is pending.

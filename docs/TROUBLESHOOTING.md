@@ -62,3 +62,18 @@ If the hybrid flow reports invalid resume references, check reading order or ret
 If a manual profile will not save, check the target role, experience level and at least one technical skill. Every started background row needs its primary field. Resolve any skill listed under both held skills and confirmed gaps. Save edits again before recalculating compatibility.
 
 If assessment coverage is low, verify that the job states the criteria and that the profile confirms the applicable skills and scoped experience. Missing information remains unknown.
+
+## Practice Studio
+
+- If Start fails, review the role and settings, check Groq configuration and retry. A failed new session leaves the current session available.
+- If regeneration is disabled, the selected question already has an answer, no unanswered questions remain, or the opted-in profile/job context was changed or withdrawn. Start a new session to apply a different context.
+- If feedback is for a previous answer, evaluate the edited draft to refresh it. An unchanged answer reuses its existing feedback.
+- If generated questions repeat or the returned count is wrong, the studio makes one repair attempt. Persistent failures produce a controlled message.
+
+## Phase 4 mock interview
+
+Use Retry failed operation after correcting an API error. A failed evaluation retains the submitted answer. A failed question retains the existing turn and strategy plan. Changed or withdrawn context requires a new interview before external requests continue. If elapsed time appears static, refresh or interact with the page. The app does not enforce background cancellation.
+
+## Phase 5 analytics
+
+An active session is not available in history. End a Mock Interview or finalize Practice Studio first. Unavailable scores indicate there are no valid evaluations. Check assessment coverage separately. If comparison is unavailable, inspect role, mode, category, difficulty and rubric mix. Review the export opt-in before sharing a detailed appendix.
