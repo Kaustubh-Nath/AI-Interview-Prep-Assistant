@@ -1,8 +1,29 @@
+from html import escape
+from pathlib import Path
+
 import streamlit as st
-from gemini_helper import generate_response
-from prompts import interview_prompt, evaluate_prompt
-import json
-questions = []
+from streamlit.errors import StreamlitSecretNotFoundError
+
+from config.settings import Settings, load_settings
+from core.exceptions import InterviewError
+from core.llm_client import GroqClient
+from models.schemas import QuestionGenerationResponse
+from services.answer_evaluator import evaluate_answer
+from services.question_generator import generate_questions
+from ui.candidate_intelligence import preserve_candidate_inputs, render_candidate_intelligence
+
+
+def app_settings() -> Settings:
+    """Read optional Streamlit secrets only when an interview action runs."""
+    try:
+        secrets = st.secrets.to_dict()
+    except StreamlitSecretNotFoundError:
+        secrets = {}
+    return load_settings(secrets)
+
+
+generated: QuestionGenerationResponse | None = None
+
 
 st.set_page_config(
     page_title="AI Interview Prep Assistant",
@@ -10,11 +31,17 @@ st.set_page_config(
     layout="wide"
 )
 
-with open("style.css") as css:
+with Path(__file__).with_name("style.css").open(encoding="utf-8") as css:
     st.markdown(
         f"<style>{css.read()}</style>",
         unsafe_allow_html=True
     )
+
+preserve_candidate_inputs()
+workspace = st.sidebar.radio("Workspace", ["Interview Practice", "Candidate Intelligence"])
+if workspace == "Candidate Intelligence":
+    render_candidate_intelligence(app_settings)
+    st.stop()
 
 st.markdown("""
 <div class="hero">
@@ -37,17 +64,17 @@ Generate personalised interview questions, practise your answers, and receive de
 
 <p class="hero-note">
 Select your interview settings in the sidebar and click
-<strong>🚀 Start Interview</strong> to begin.
+<strong> Start Interview</strong> to begin.
 </p>
 
 </div>
 """, unsafe_allow_html=True)
 
 
-st.sidebar.caption("🚀 Built by Kaustubh Nath")
+# st.sidebar.caption(" Built by Kaustubh Nath")
 
 # Sidebar
-st.sidebar.title("⚙️ Interview Settings")
+st.sidebar.title(" Interview Settings")
 
 st.sidebar.markdown(
     "Generate personalized interview questions and receive AI-powered feedback."
@@ -67,7 +94,7 @@ roles = [
     "Other"
 ]
 
-selected_role = st.sidebar.selectbox("💼 Job Role", roles)
+selected_role = st.sidebar.selectbox(" Job Role", roles)
 
 if selected_role == "Other":
     role = st.sidebar.text_input("Enter Job Role")
@@ -78,150 +105,128 @@ else:
 
 
 experience = st.sidebar.selectbox(
-    "📈 Experience",
+    " Experience",
     ["Fresher", "0-2 Years", "3-5 Years", "5+ Years"]
 )
 
 interview_type = st.sidebar.selectbox(
-    "🎯 Interview Type",
+    " Interview Type",
     ["Technical", "HR", "Mixed"]
 )
 
 difficulty = st.sidebar.selectbox(
-    "⚡ Difficulty",
+    " Difficulty",
     ["Easy", "Medium", "Hard"]
 )
 
-generate = st.sidebar.button("🚀 Start Interview")
+generate = st.sidebar.button(" Start Interview")
 
-tab1, tab2 = st.tabs(["📋 Generate Questions", "📝 Evaluate Answer"])
+tab1, tab2 = st.tabs([" Generate Questions", " Evaluate Answer"])
 
 with tab1:
     st.subheader("Interview Questions")
 
     if generate:
+        with st.spinner("Generating Interview Questions..."):
+            try:
+                with GroqClient(app_settings()) as client:
+                    generated = generate_questions(client, role, experience, interview_type, difficulty)
+            except InterviewError as error:
+                st.error(str(error))
 
-      with st.spinner("Generating Interview Questions..."):
+    if generated is not None:
+        questions = generated.root
+        st.progress(100)
+        st.success(f" {len(questions)} Interview Questions Generated Successfully")
 
-        prompt = interview_prompt(
-            role,
-            experience,
-            interview_type,
-            difficulty
+        # Dashboard metrics
+        st.markdown(
+            "<h2 style='margin-top:0.4rem;'> Interview Summary</h2>",
+            unsafe_allow_html=True,
         )
 
-        response = generate_response(prompt)
+        col1, col2, col3, col4 = st.columns([1, 1.5, 1, 1])
 
-        # Remove markdown code blocks if AI returns them
-        response = response.replace("```json", "")
-        response = response.replace("```", "")
-        response = response.strip()
+        with col1:
+            st.markdown(f"""
+            <div class="summary-card">
+                <div class="summary-title">Questions</div>
+                <div class="summary-number">{len(questions)}</div>
+            </div>
+            """, unsafe_allow_html=True)
 
-        # Convert JSON string to Python list
-        try:
-             questions = json.loads(response)
-            
+        with col2:
+            st.markdown(f"""
+            <div class="summary-card">
+                <div class="summary-title">Role</div>
+                <div class="summary-text">{escape(role)}</div>
+            </div>
+            """, unsafe_allow_html=True)
 
-        except json.JSONDecodeError:
-            st.error("The AI returned an invalid response.")
-            st.code(response)
-            st.stop()
+        with col3:
+            st.markdown(f"""
+            <div class="summary-card">
+                <div class="summary-title">Difficulty</div>
+                <div class="summary-text">{difficulty}</div>
+            </div>
+            """, unsafe_allow_html=True)
 
+        with col4:
+            st.markdown(f"""
+            <div class="summary-card">
+                <div class="summary-title">Experience</div>
+                <div class="summary-text">{experience}</div>
+            </div>
+            """, unsafe_allow_html=True)
 
-        if generate:   
-            st.progress(100)
-            st.success(f"✅ {len(questions)} Interview Questions Generated Successfully")
+        st.write("")
+        st.write("")
 
-            # Dashboard metrics
-            st.markdown(
-                "<h2 style='margin-top:0.4rem;'>📊 Interview Summary</h2>",
-                  unsafe_allow_html=True
-                        )
+        # Display questions
+        for i, q in enumerate(questions, start=1):
 
-            col1, col2, col3, col4 = st.columns([1, 1.5, 1, 1])
+            with st.expander(f" Question {i}"):
 
-            with col1:
-                st.markdown(f"""
-                <div class="summary-card">
-                    <div class="summary-title">Questions</div>
-                    <div class="summary-number">{len(questions)}</div>
-                </div>
-                """, unsafe_allow_html=True)
+                st.markdown(f"###  Interview Question {i}")
 
-            with col2:
-                st.markdown(f"""
-                <div class="summary-card">
-                    <div class="summary-title">Role</div>
-                    <div class="summary-text">{role}</div>
-                </div>
-                """, unsafe_allow_html=True)
+                st.markdown(
+                    f"""
+                > **{q.question}**
+                """
+                )
 
-            with col3:
-                st.markdown(f"""
-                <div class="summary-card">
-                    <div class="summary-title">Difficulty</div>
-                    <div class="summary-text">{difficulty}</div>
-                </div>
-                """, unsafe_allow_html=True)
+                why_tab, answer_tab, tip_tab = st.tabs([
+                    " Why",
+                    " Ideal Answer",
+                    " Tip"
+                ])
 
-            with col4:
-                st.markdown(f"""
-                <div class="summary-card">
-                    <div class="summary-title">Experience</div>
-                    <div class="summary-text">{experience}</div>
-                </div>
-                """, unsafe_allow_html=True)
+                with why_tab:
+                    with st.container(border=True):
+                        st.markdown(q.why)
 
-            st.write("")
-            st.write("")
+                with answer_tab:
+                    with st.container(border=True):
+                        st.markdown(q.ideal_answer)
 
-            # Display questions
-            for i, q in enumerate(questions, start=1):
+                with tip_tab:
+                    with st.container(border=True):
+                        st.markdown(f"""
+                        <div class="tip-card">
+                            <strong> Tip</strong><br>
+                            {escape(q.tip)}
+                        </div>
+                        """, unsafe_allow_html=True)
 
-                with st.expander(f"🎯 Question {i}"):
-
-                    st.markdown(f"### ❓ Interview Question {i}")
-
-                    st.markdown(
-                        f"""
-                    > **{q['question']}**
-                    """
-                    )
-
-                    why_tab, answer_tab, tip_tab = st.tabs([
-                        "🧠 Why",
-                        "✅ Ideal Answer",
-                        "💡 Tip"
-                    ])
-
-                    with why_tab:
-                         with st.container(border=True):
-                            st.markdown(q["why"])
-
-                    with answer_tab:
-                        with st.container(border=True):
-                            st.markdown(q["ideal_answer"])
-
-                    with tip_tab:
-                        with st.container(border=True):
-                            st.markdown(f"""
-                            <div class="tip-card">
-                                <strong>💡 Tip</strong><br>
-                                {q["tip"]}
-                            </div>
-                            """, unsafe_allow_html=True)
-                       
-
-    if questions:
-        
         st.download_button(
-        label="📥 Download Questions",
-        data=json.dumps(questions, indent=4),
-        file_name = f"{role.replace(' ', '_')}_{difficulty}_Interview_Questions.json",
-        mime="application/json"
-            )
+            label="📥 Download Questions",
+            data=generated.model_dump_json(indent=4),
+            file_name=f"{role.replace(' ', '_')}_{difficulty}_Interview_Questions.json",
+            mime="application/json",
+            on_click="ignore",
+        )
 
-    
+
 with tab2:
     st.subheader("Answer Evaluation")
     question = st.text_area(
@@ -236,23 +241,19 @@ with tab2:
 
     evaluate = st.button("Evaluate Answer")
 
+    feedback = None
     if evaluate:
-
         with st.spinner("Evaluating your answer..."):
-        
-             prompt = evaluate_prompt(question, answer)
+            try:
+                with GroqClient(app_settings()) as client:
+                    feedback = evaluate_answer(client, question, answer)
+            except InterviewError as error:
+                st.error(str(error))
 
-             feedback = generate_response(prompt)
-
-             feedback = feedback.replace("```json", "")
-             feedback = feedback.replace("```", "")
-             feedback = feedback.strip()
-
-             feedback = json.loads(feedback)
-
+    if feedback is not None:
         st.markdown("""
         <div class="evaluation-header">
-            <h2>📝 Interview Evaluation</h2>
+            <h2> Interview Evaluation</h2>
             <p>
                 Receive detailed AI-powered feedback on your response,
                 including communication, confidence, strengths, weaknesses,
@@ -261,16 +262,16 @@ with tab2:
         </div>
         """, unsafe_allow_html=True)
 
-                         
+
         st.markdown(
             f"""
         <div class="score-card">
             <div class="score-title">
-                ⭐ Overall Score
+                 Overall Score
             </div>
 
         <div class="score-value">
-                {feedback['score']}/10
+                {feedback.score}/10
             </div>
         </div>
         """,
@@ -280,32 +281,32 @@ with tab2:
 
         with st.container(border=True):
          st.subheader("💬 Communication")
-         st.write(feedback["communication"])
+         st.write(feedback.communication)
          st.write("")
 
         with st.container(border=True):
-         st.subheader("💪 Confidence")
-         st.write(feedback["confidence"])
+         st.subheader(" Confidence")
+         st.write(feedback.confidence)
          st.write("")
 
         with st.container(border=True):
-         st.subheader("✅ Strengths")
-         st.success(feedback["strengths"])
+         st.subheader(" Strengths")
+         st.success(feedback.strengths)
          st.write("")
 
         with st.container(border=True):
-         st.subheader("⚠️ Areas for Improvement")
-         st.warning(feedback["weaknesses"])
+         st.subheader(" Areas for Improvement")
+         st.warning(feedback.weaknesses)
          st.write("")
 
         with st.container(border=True):
-         st.subheader("✨ Improved Answer")
-         st.info(feedback["improved_answer"])
+         st.subheader(" Improved Answer")
+         st.info(feedback.improved_answer)
          st.write("")
 
 st.markdown("""
 ---
 <div style="text-align:center; color:#8B949E; font-size:14px;">
-Built by Kaustubh Nath using Streamlit • Groq • Llama 3.3 70B
+Built by Kaustubh Nath using Streamlit • Groq
 </div>
 """, unsafe_allow_html=True)

@@ -1,0 +1,43 @@
+# Development log
+
+## Phase 0
+
+Inspected the existing Streamlit and Groq flows and recorded the baseline in [AUDIT.md](AUDIT.md).
+
+## Phase 1
+
+Separated configuration, Groq transport, validation and interview services. The automated suite passed 55 tests on Python 3.12.10. The user subsequently confirmed all seven manual checks, including live question generation and live answer evaluation. Streamlit Community Cloud verification remains pending.
+
+## Phase 2
+
+Added session-only candidate profiles, document extraction, grounded Groq analysis, interpretable matching and interview focus. Preserved the Phase 1 entry point and working-tree changes. The repository and its visible parent directories had no AGENTS.md. Applied the academic documentation requirements supplied in the phase authorization.
+
+The first full run had 94 passing tests and two failures. Stable deduplication now preserves the first confirmed spelling. The Streamlit test allows 15 seconds for a cold rendering run. See [TESTING.md](TESTING.md) for final results.
+
+## Phase 2 follow-up — resume robustness
+
+The user reported 99 passing local tests, successful PDF text extraction and successful live analysis of a short synthetic Data Analyst resume. A complex professional resume reached the generic invalid-response message. Code review located that message in the Pydantic catch, where JSON syntax and response schema errors were indistinguishable. Synthetic cases reproduced both validation paths, provider length cutoffs and layout-sensitive source evidence failures. The original live response was unavailable and its exact cause could not be isolated.
+
+Added strict output configuration for the default model, overlap-based analysis, one regeneration per submission and privacy-safe stage diagnostics. The venv launcher failed in the initial restricted execution. The requested venv command subsequently ran in the approved local environment. See [TESTING.md](TESTING.md) for the final result.
+
+## Phase 2 live schema diagnostics follow-up
+
+The user reported a second live failure on a complex resume after the 123-test robustness run. Tracing the exact UI message identified the local schema-validation branch. The earlier diagnostics did not preserve the specific field, so diagnostic metadata was added before asking the user to repeat the live check. No resume or provider payload is logged or retained for diagnosis.
+
+## Phase 2 targeted documented-label fix
+
+User-assisted live logs narrowed the complex resume failure to `documented_label_not_in_quote`. Section 1 had seven failures across employment, projects and achievements. Three employment failures persisted after regeneration. The configured GPT-OSS 120B completion ended with `stop`. No raw labels or quotes were supplied.
+
+Revised the resume prompt with six fictional correct/incorrect examples and separated validation feedback from report data. The one allowed regeneration receives only schema-owned paths, error codes and constraints in addition to the reviewed section. Synthetic tests reproduce the seven and three error counts. The original resume still requires live retesting.
+
+## Phase 2 hybrid extraction
+
+The user reported that the 139-test targeted prompt fix still failed live. Section 1 of 2 from GPT-OSS 120B ended with `stop`. Six `documented_label_not_in_quote` errors occurred at employment index 2 and achievement indices 0, 3, 4, 5 and 6. Regeneration left employment indices 2, 6 and 7. The provider could return schema-conforming strings while violating the local evidence relationship.
+
+Switched the resume path to deterministic retrieval with semantic classification by source ID. Continued chronology and testing are recorded in [TESTING.md](TESTING.md). Live retesting is pending.
+
+## Phase 2 scope revision
+
+The owner discontinued uploading, parsing and AI extraction after repeated live failures and the cost of maintaining the document pipeline. CI-BUG-001 is closed through feature discontinuation. The previous parser and hybrid tests are historical records. The project did not establish a successful live technical fix for the original resume.
+
+Replaced resume-assisted entry with a manual profile, retained optional job description analysis and removed the document-only dependencies. The narrower flow creates a profile without network calls, requires candidate confirmation and leaves Phase 3 for separate authorization.

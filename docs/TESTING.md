@@ -1,0 +1,88 @@
+# Testing
+
+## Phase 1
+
+The previously recorded run passed 55 tests on Python 3.12.10. The user confirmed all seven manual verification checks, including both live Groq workflows. Streamlit Community Cloud deployment verification remains pending.
+
+## Phase 2 test matrix
+
+| Area | Automated cases |
+| --- | --- |
+| Resume parser | Synthetic PDF and DOCX, Unicode and tables, invalid extension and header, corrupt and blank files, password protection, image-only PDF, file size, page count, archive limits, text size and configuration. |
+| Structured analysis | Mocked Groq requests, document grounding, malformed or incomplete structured records, missing company, required and preferred distinctions, confirmed or ambiguous durations and contact redaction. |
+| Matching | Aliases, duplicates, distinct technologies, all five weights, unknown and absent evidence, protected criteria and insufficient coverage. |
+| Streamlit | Manual candidate confirmation, resume draft edits and provenance, consent, repeated-click suppression, job/profile invalidation, navigation persistence and session clearing. |
+| Phase 1 regression | Unchanged question generation, download, evaluation and provider error paths. |
+
+All documents and job descriptions in tests are synthetic. Groq calls are mocked, including the HTTP transport in the Phase 1 SDK integration test.
+
+## Executed Phase 2 results
+
+| Run | Result |
+| --- | --- |
+| Full suite on Windows, portable CPython 3.12.10 and pytest 9.2.0 | **99 passed in 6.47 seconds**, including 44 new Phase 2 tests. |
+| Original Phase 1 regression files run separately | **55 passed in 4.25 seconds**. |
+
+Parser tests used PyMuPDF 1.28.2 and python-docx 1.2.0. Both runs used a workspace-local pytest temporary directory and disabled third-party plugin autoload. No live Groq API request was made for Phase 2. Community Cloud verification remains pending.
+
+### Manual Phase 2 checks pending
+
+1. Save a manual profile, switch workspaces, then confirm the profile is still available.
+2. Extract synthetic PDF and DOCX samples, and confirm that image-only and locked PDFs show the expected guidance.
+3. Review synthetic resume text, approve transmission, analyze it and correct a documented item before confirming.
+4. Analyze a synthetic job posting with separate required and preferred sections and a scoped experience minimum.
+5. Confirm the component breakdown, evidence coverage and recommended focus. Edit the profile or job description and verify that the comparison clears.
+6. Repeat an unchanged successful analysis and use the clear-session action. Verify that cleared content does not reappear.
+
+## Executed Phase 2 resume robustness regression
+
+```powershell
+.\venv\Scripts\python.exe -m pytest -q --basetemp=..pytest-tmp
+```
+
+The exact command passed **123 tests in 5.81 seconds**, including the original 99 and 24 new cases. One AnyIO pytest plugin deprecation warning was emitted. Mock HTTP verifies that the installed Groq SDK serializes the strict structured-output request.
+
+Synthetic fixtures cover entry-level, experienced, senior executive, multi-page, table and multi-column layouts, and achievement-heavy resumes. New regressions check section coverage and deduplication, preserve 150 distinct numbered claims across sections, distinguish token cutoff from malformed JSON and schema or evidence failures, and enforce one regeneration without logging or resending invalid model output.
+
+The user previously confirmed a live synthetic Data Analyst resume succeeded and a complex resume failed on the earlier implementation. No live Groq call was made for this fix, and the original complex input was unavailable for retesting.
+
+## Executed live schema diagnostic regression
+
+The requested command `.\venv\Scripts\python.exe -m pytest -q --basetemp=..pytest-tmp` passed **128 tests in 11.81 seconds** with one existing AnyIO pytest plugin deprecation warning. Five new cases verify the strict provider schema and reproduce the reported section-level message for distinct synthetic local violations. The tests assert the logged path, expected type, code, error count, both regeneration attempt numbers, model and finish reason. They also verify that private field data and unrecognized JSON keys never enter the logs. No live API call was made for this change. The original failing field remains pending user-assisted live verification.
+
+## Executed documented-label regression
+
+The requested command `.\venv\Scripts\python.exe -m pytest -q --basetemp=..pytest-tmp` passed **139 tests in 8.34 seconds** with one existing AnyIO plugin deprecation warning. The 11 added cases cover verbatim and paraphrased evidence, combined roles and employers, Unicode and whitespace, numerical claims, all seven initial paths and three persistent employment paths, successful recovery, preservation of supported claims, fabricated quote rejection and log privacy. External calls were mocked. The original complex resume has not been retested live.
+
+## Executed hybrid extraction regression
+
+The exact requested command `.\venv\Scripts\python.exe -m pytest -q --basetemp=.\.pytest-tmp` passed **150 tests in 7.03 seconds**. One existing AnyIO pytest plugin deprecation warning remains. The initial run had **136 passing and three failing** legacy validation path assertions. Replacing the unnecessary two-branch resume result annotation with a single evidence-bearing subclass restored the original error paths.
+
+All 139 original test slots were retained. Three resume-related files adapted mocks and assertions that targeted the old generated-label/quote provider JSON, raw section slicing or generic repair behavior. The direct regressions for the original `documented_label_not_in_quote` rule remain intact. Eleven added cases cover scoped and duplicate references, invalid subspans, provenance, evidence merging, Unicode, dense input and incomplete classifications. Streamlit integration verifies that inferred material does not become a profile fact and confirmed skills remain available to job matching. All provider requests were mocked.
+
+### Local synthetic performance
+
+A 20-iteration benchmark classified 200 synthetic achievement passages over six sections from an 18,909-character document. Median indexing and section construction took **0.29 ms**. Full mocked analysis took **52.86 ms** median, or **8.81 ms per section** when divided by six. Peak traced Python allocation was **456 KiB**. The benchmark made six mocked classification calls, with no regenerations. A submission can request one additional logical classification for regeneration, and transient transport retries are bounded separately.
+
+The six reference responses totaled **37,507 JSON bytes**, versus **60,662 bytes** for equivalent simulated label-and-quote responses. Indexed input data totaled **26,681 bytes**, versus **23,484 bytes** for equivalent plain-text section JSON. Full reference prompt text totaled **35,765 bytes**, excluding system messages and provider schema. These are serialized byte measurements. Token use and live Groq latency were not measured, and relative savings depend on claim length and the number of references.
+
+### Live verification pending
+
+Restart Streamlit and analyze the same reviewed complex resume. Check roles, employer names, dates, project descriptions and numerical achievements. Open supporting excerpts before confirming. Confirm the profile and verify the job match still uses the expected skills. If analysis fails, share only lines containing `event=resume_validation`. No live Groq request was made for this implementation.
+
+## Executed Phase 2 scope revision regression
+
+The requested command `.\venv\Scripts\python.exe -m pytest -q --basetemp=.\.pytest-tmp` passed **92 tests in 5.90 seconds**. It emitted one existing AnyIO pytest plugin deprecation warning. External Groq calls were mocked. No new live verification was performed.
+
+Pytest collection before and after the revision confirmed 150 and 92 test identities. The revised suite retains 76 cases, of which 10 were updated for the manual form or shared contracts and 66 were unchanged. It removes 74 cases tied to the discontinued resume flow and adds 16 cases for the manual profile, session interactions and retained job quote verification.
+
+| Change | Collected cases |
+| --- | ---: |
+| Removed document parsing tests | 18 |
+| Removed resume robustness and reference extraction tests | 51 |
+| Removed mixed-module resume service and UI cases | 5 |
+| Added manual profile model cases | 12 |
+| Added Streamlit manual profile and job privacy cases | 3 |
+| Added a retained-job source quote grounding case | 1 |
+
+Manual checks pending include confirming a profile using standard and custom skills, adding and removing optional background rows, navigating between workspaces, testing job analysis and match invalidation, clearing session data, and exercising the original interview flows. Confirm that the workspace exposes only Candidate Profile and Job Analysis and that a job description is optional.

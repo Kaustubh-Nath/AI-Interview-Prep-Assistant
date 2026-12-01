@@ -1,4 +1,31 @@
+# Virtual environments
 venv/
+.venv/
+
+# Environment variables and API credentials
 .env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Python cache and compiled files
 __pycache__/
 *.pyc
+*.pyo
+
+# Testing and coverage
+.pytest_cache/
+.pytest-tmp/
+.coverage
+htmlcov/
+
+# Local development tools
+.phase1-tools/
+
+# IDE settings
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
