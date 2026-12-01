@@ -92,3 +92,28 @@ Preserved the Phase 6 checkpoint and the Phase 7 and 8 implementation. Verified 
 Windows denied access to ten ignored scratch directories. npm also left some locked native-package staging copies during tool restoration. The review found no active resume module or confirmed redundant runtime module to remove. No dependency manifest or lockfile changed.
 
 Verification passed with 15 targeted API tests, all 228 backend tests, all 11 frontend tests, TypeScript, ESLint and the production build. The backend used the existing Python 3.12.10 fallback. Git ignore rules now cover the legacy double-dot temporary directory and the original local Stitch export. Credential-pattern checks and the staged path review reported no matches requiring remediation.
+
+
+## Phase 8.2 — Targeted code and performance optimization
+
+| Item | Reason | Safety evidence | Replacement |
+| --- | --- | --- | --- |
+| Unused `datetime` import in local authentication | No code references the symbol. | AST scan and authentication regressions passed. | Existing `timedelta` import remains. |
+| Direct NumPy dependency and second mean calculation | Analytics used NumPy only for population standard deviation and computed the mean twice. | Repository-wide import search and an exact fractional-score regression confirmed the use and result. | Standard-library `statistics.pstdev` and reuse of the calculated mean. NumPy remains transitive through the data stack. |
+| Separate answer and evaluation read queries | Each relationship is scalar by database constraint. | Query-count and owner-scoped round-trip assertions verified legacy, rubric-backed, skipped and failed rows. | Joined scalar reads within batched question and dimension collection loads. |
+| Eager authentication and workspace imports | The landing page loaded authentication form and workspace code before navigation. | All frontend regressions passed with the existing routes and controls. | Lazy route chunks, a shared feedback component and one shared brand component. |
+
+The AST scan covered API, authentication, core, configuration, database, models, services, analytics and Streamlit imports. Existing ESLint covered frontend imports and local bindings. Retained `app.py`, `prompts.py` and root `style.css` because Streamlit and services use them. The README uses the images directory. The local tools contain the working Python fallback and recovery archive, and the Stitch export remains available for visual acceptance. Found no active resume upload code. Compatibility wrappers with unresolved dynamic or external callers were retained.
+
+| Measurement | Before | After |
+| --- | ---: | ---: |
+| Runtime source files and lines, excluding tests, tooling and generated assets | 77 / 12,065 | 79 / 12,114 |
+| Direct Python runtime dependencies | 14 | 13 |
+| Initial production JavaScript, raw / gzip | 482.47 / 148.73 kB | 312.18 / 99.25 kB |
+| All production JavaScript chunks, raw / gzip | 939.32 / 279.33 kB | 941.91 / 287.01 kB |
+| SQLite repository detail queries / median elapsed | 5 / 2.86 ms | 3 / 2.35 ms |
+| SQLite repository history queries / median elapsed | 6 / 38.38 ms | 4 / 19.42 ms |
+
+Bundle sizes use Vite's reported output, with totals summed across rounded chunks. SQLite measurements used 20 synthetic sessions with five evaluated questions each, three warmups and ten measured calls. The timing figures describe the local sample only. Repository counts exclude authentication. The existing persistence regression checks the authenticated path separately. Coverage, score formulas, authorization and Simulation visibility remain covered by the existing suites.
+
+Verification passed with 43 targeted backend tests, all 228 backend tests in 33.96 seconds, all 11 frontend tests, strict TypeScript, ESLint and the production build. PostgreSQL and live Groq were outside these measurements. The original charts chunk still loads separately at 130.60 kB gzip.

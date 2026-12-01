@@ -52,6 +52,8 @@ def test_empty_and_single_metrics_and_missing_are_not_zero():
     assert partial["overall_score"] == 8 and partial["evaluations"] == 1
     assert partial["assessment_coverage"] == pytest.approx(100 / 3)
     assert partial["completion_rate"] == pytest.approx(200 / 3)
+    two_scores = performance(session([row(1, 6.5), row(2, 8)]))
+    assert two_scores["overall_score"] == 7.25 and two_scores["variability"] == 0.75
 
 
 def test_grouping_aliases_and_rubric_dimensions_without_fabricating_legacy():

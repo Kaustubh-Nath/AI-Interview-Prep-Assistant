@@ -6,7 +6,7 @@ from alembic import command
 from alembic.config import Config
 from argon2 import PasswordHasher
 import pytest
-from sqlalchemy import func, inspect, select, text
+from sqlalchemy import event, func, inspect, select, text
 
 from auth.service import AuthenticationError, LocalAuthentication
 from database.engine import Conflict, Database, StorageError, database_url
@@ -171,20 +171,32 @@ def test_job_roundtrip_selective_delete_and_stale_compatibility(accounts):
     assert not store.jobs(first)
 
 
-def test_interview_roundtrip_evaluations_and_zero_ai_retrieval(accounts, stub_groq):
+def test_interview_roundtrip_evaluations_and_zero_ai_retrieval(accounts, database, stub_groq):
     store, first, second = accounts
     value = session([row(1, 7.75, topic="SAP FICO", answer="PRIVATE RAW ANSWER"),
                      row(2, 6, legacy=True), row(3, status="Skipped"), row(4, status="Failed")])
     value.strategy = [{"action": "Maintain"}]
     assert store.save_interview(first, value)
     assert not store.save_interview(first, value)
-    saved = store.interview(first, value.id)
+    statements = []
+
+    def count_statement(*args):
+        statements.append(args[2])
+
+    event.listen(database.engine, "before_cursor_execute", count_statement)
+    try:
+        saved = store.interview(first, value.id)
+        assert len(statements) == 4  # Owner lookup, interview, questions with scalar relations, dimensions.
+        statements.clear()
+        assert store.interviews(first, search="engine", difficulty="Beginner")[1] == 1
+        assert len(statements) == 5  # Same reads plus pagination count.
+    finally:
+        event.remove(database.engine, "before_cursor_execute", count_statement)
     assert saved.questions[0].evaluation.score == 7.75
     assert saved.questions[0].evaluation.assessment.weights["technical_accuracy"] == 35
     assert saved.questions[1].evaluation.assessment is None
     assert [item.status for item in saved.questions] == ["Evaluated", "Evaluated", "Skipped", "Failed"]
     assert saved.strategy == value.strategy
-    assert store.interviews(first, search="engine", difficulty="Beginner")[1] == 1
     assert store.interviews(first, search="%")[1] == 0
     assert store.interviews(second)[1] == 0
     assert "PRIVATE RAW ANSWER" not in json.dumps(store.export_interview(first, value.id))

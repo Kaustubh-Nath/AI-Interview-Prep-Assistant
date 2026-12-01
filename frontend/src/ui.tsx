@@ -5,7 +5,12 @@ import {
   type ReactNode,
   type ButtonHTMLAttributes,
 } from "react";
-import { AlertCircle, ArrowRight, LoaderCircle } from "lucide-react";
+import {
+  AlertCircle,
+  AudioLines,
+  ArrowRight,
+  LoaderCircle,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import { api } from "./api";
 
@@ -215,5 +220,14 @@ export function Confirm({
         </div>
       </dialog>
     </>
+  );
+}
+
+export function Brand({ to = "/" }: { to?: string }) {
+  return (
+    <Link className="brand" to={to}>
+      <AudioLines aria-hidden="true" />
+      InterviewAI
+    </Link>
   );
 }

@@ -26,7 +26,7 @@ import {
   Select,
   useData,
 } from "./ui";
-import { Feedback } from "./interview";
+import { Feedback } from "./feedback";
 import { Questions, MetricsCards, Findings } from "./report-ui";
 const pathId = (value: string) => encodeURIComponent(value);
 export function HistoryPage() {

@@ -19,7 +19,7 @@ from services.skill_matcher import match_candidate
 _PROFILE_GROUPS = ("technical_skills", "interpersonal_skills", "education", "employment",
                    "projects", "certifications", "achievements")
 _JOB_GROUPS = ("required_skills", "preferred_skills")
-_TREE = selectinload(Interview.questions).selectinload(Question.answer).selectinload(
+_TREE = selectinload(Interview.questions).joinedload(Question.answer).joinedload(
     Answer.evaluation,
 ).selectinload(Evaluation.dimensions)
 

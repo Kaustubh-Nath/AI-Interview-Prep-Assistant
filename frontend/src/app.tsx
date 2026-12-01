@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import {
-  Link,
   NavLink,
   Navigate,
   Outlet,
@@ -9,35 +8,60 @@ import {
   useLocation,
   useNavigate,
 } from "react-router-dom";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
+import { useQueryClient } from "@tanstack/react-query";
 import {
-  AudioLines,
   BookOpen,
   ChartNoAxesCombined,
   Compass,
   Moon,
   Sun,
 } from "lucide-react";
-import { api, ApiError, clearActiveSessionLinks, type Identity } from "./api";
-import {
-  ActionLink,
-  Button,
-  Card,
-  ErrorNotice,
-  Field,
-  Loading,
-  useData,
-} from "./ui";
-import { Dashboard } from "./dashboard";
-import { HistoryPage } from "./history";
-import { Analytics } from "./analytics";
-import { Roadmaps } from "./roadmaps";
-import { Candidate } from "./profile";
-import { Jobs } from "./jobs";
-import { Settings } from "./settings";
-import { Interview } from "./interview";
+import { ApiError, clearActiveSessionLinks, type Identity } from "./api";
+import { ActionLink, Brand, Card, ErrorNotice, Loading, useData } from "./ui";
+
+const Auth = lazy(() =>
+  import("./auth").then((module) => ({ default: module.Auth })),
+);
+const Dashboard = lazy(() =>
+  import("./dashboard").then((module) => ({
+    default: module.Dashboard,
+  })),
+);
+const HistoryPage = lazy(() =>
+  import("./history").then((module) => ({
+    default: module.HistoryPage,
+  })),
+);
+const Analytics = lazy(() =>
+  import("./analytics").then((module) => ({
+    default: module.Analytics,
+  })),
+);
+const Roadmaps = lazy(() =>
+  import("./roadmaps").then((module) => ({
+    default: module.Roadmaps,
+  })),
+);
+const Candidate = lazy(() =>
+  import("./profile").then((module) => ({
+    default: module.Candidate,
+  })),
+);
+const Jobs = lazy(() =>
+  import("./jobs").then((module) => ({
+    default: module.Jobs,
+  })),
+);
+const Settings = lazy(() =>
+  import("./settings").then((module) => ({
+    default: module.Settings,
+  })),
+);
+const Interview = lazy(() =>
+  import("./interview").then((module) => ({
+    default: module.Interview,
+  })),
+);
 
 const nav = [
   ["/dashboard", "Overview"],
@@ -55,14 +79,6 @@ const themeKey = "interviewai:theme";
 function savedTheme(): Theme {
   const value = localStorage.getItem(themeKey);
   return value === "light" || value === "dark" ? value : "system";
-}
-function Brand({ to = "/" }: { to?: string }) {
-  return (
-    <Link className="brand" to={to}>
-      <AudioLines aria-hidden="true" />
-      InterviewAI
-    </Link>
-  );
 }
 function Shell({
   protectedArea = false,
@@ -107,7 +123,9 @@ function Shell({
         </div>
       </header>
       <main id="main" className="wrap content" tabIndex={-1}>
-        <Outlet />
+        <Suspense fallback={<Loading />}>
+          <Outlet />
+        </Suspense>
       </main>
       <footer className="footer">
         <div className="wrap">
@@ -123,7 +141,13 @@ function Protected() {
   const location = useLocation();
   if (identity.isPending) return <Loading label="Checking your session…" />;
   if (identity.error instanceof ApiError && identity.error.status === 401)
-    return <Navigate to="/login" state={{ from: location.pathname + location.search }} replace />;
+    return (
+      <Navigate
+        to="/login"
+        state={{ from: location.pathname + location.search }}
+        replace
+      />
+    );
   if (identity.error)
     return (
       <ErrorNotice
@@ -227,118 +251,6 @@ function Landing() {
     </>
   );
 }
-const credentials = z.object({
-  email: z.email(),
-  password: z.string().min(1).max(512),
-});
-function Auth({ registering = false }: { registering?: boolean }) {
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-    setError,
-  } = useForm<{ email: string; password: string }>();
-  const client = useQueryClient();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const [created, setCreated] = useState(false);
-  const submit = useMutation({
-    mutationFn: async (body: { email: string; password: string }) => {
-      if (registering) {
-        await api("/auth/register", "POST", body);
-        return null;
-      }
-      return api<Identity>("/auth/login", "POST", body);
-    },
-    onSuccess: (identity) => {
-      if (identity) {
-        clearActiveSessionLinks();
-        client.clear();
-        client.setQueryData(["/auth/me"], identity);
-        navigate(location.state?.from || "/dashboard", { replace: true });
-      } else setCreated(true);
-    },
-  });
-  return (
-    <div className="auth">
-      <Card>
-        <div className="stack">
-          <Brand />
-          <h1>{registering ? "Create your account" : "Welcome back"}</h1>
-          <p className="muted">
-            {registering
-              ? "Set up your private practice workspace."
-              : "Sign in to continue to your interview workspace."}
-          </p>
-          {created ? (
-            <div role="status" className="inset">
-              Registration request accepted.{" "}
-              <Link className="text-link" to="/login">
-                Sign in to continue.
-              </Link>
-            </div>
-          ) : (
-            <form
-              className="stack"
-              onSubmit={handleSubmit((body) => {
-                if (!credentials.safeParse(body).success) {
-                  setError("email", {
-                    message: "Enter a valid email and a password.",
-                  });
-                  return;
-                }
-                submit.mutate(body);
-              })}
-            >
-              <Field label="Email address">
-                <input
-                  {...register("email", { required: true })}
-                  autoComplete="email"
-                  type="email"
-                  maxLength={254}
-                  required
-                />
-              </Field>
-              <Field label="Password">
-                <input
-                  {...register("password", { required: true })}
-                  autoComplete={
-                    registering ? "new-password" : "current-password"
-                  }
-                  type="password"
-                  required
-                  minLength={registering ? 12 : 1}
-                  maxLength={512}
-                />
-              </Field>
-              {registering && <small>Use at least 12 characters.</small>}
-              {errors.email?.message && (
-                <p role="alert">{errors.email.message}</p>
-              )}
-              <ErrorNotice error={submit.error} />
-              <Button disabled={submit.isPending} type="submit">
-                {submit.isPending
-                  ? "Please wait…"
-                  : registering
-                    ? "Create account"
-                    : "Sign in"}
-              </Button>
-            </form>
-          )}
-          <p className="muted">
-            {registering ? "Already registered?" : "New to InterviewAI?"}{" "}
-            <Link
-              className="text-link"
-              to={registering ? "/login" : "/register"}
-            >
-              {registering ? "Sign in" : "Create an account"}
-            </Link>
-          </p>
-        </div>
-      </Card>
-    </div>
-  );
-}
 export function App() {
   const client = useQueryClient();
   const [theme, setTheme] = useState<Theme>(savedTheme);
@@ -359,7 +271,10 @@ export function App() {
     const expire = () => {
       clearActiveSessionLinks();
       client.clear();
-      navigate("/login", { replace: true, state: { from: location.pathname + location.search } });
+      navigate("/login", {
+        replace: true,
+        state: { from: location.pathname + location.search },
+      });
     };
     window.addEventListener("interviewai:expired", expire);
     return () => window.removeEventListener("interviewai:expired", expire);

@@ -2,9 +2,7 @@
 
 from collections import Counter, defaultdict
 from dataclasses import dataclass
-from statistics import mean, median
-
-import numpy as np
+from statistics import mean, median, pstdev
 
 from models.analytics import AnalyticsSession
 from services.skill_normalizer import label_key, skill_key
@@ -36,7 +34,7 @@ def statistics(scores: list[float]) -> dict:
         "evaluations": len(scores), "mean": mean(scores) if scores else None,
         "median": median(scores) if scores else None,
         "minimum": min(scores) if scores else None, "maximum": max(scores) if scores else None,
-        "variability": float(np.std(scores)) if scores else None,
+        "variability": pstdev(scores) if scores else None,
     }
 
 
@@ -70,9 +68,10 @@ def performance(session: AnalyticsSession) -> dict:
     rows = session.questions
     scores = [row.evaluation.score for row in rows if row.evaluation is not None]
     skipped = sum(row.status == "Skipped" for row in rows)
+    metrics = statistics(scores)
     return {
-        **statistics(scores),
-        "overall_score": mean(scores) if scores else None,
+        **metrics,
+        "overall_score": metrics["mean"],
         "questions_presented": len(rows), "questions_skipped": skipped,
         "assessment_coverage": 100 * len(scores) / len(rows) if rows else None,
         "completion_rate": 100 * (len(scores) + skipped) / len(rows) if rows else None,

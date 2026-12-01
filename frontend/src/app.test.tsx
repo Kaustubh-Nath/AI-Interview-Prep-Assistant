@@ -172,6 +172,7 @@ describe("browser contract", () => {
       call.url === "/auth/register" ? undefined : missing(),
     );
     mount("/register");
+    await screen.findByRole("heading", { name: "Create your account" });
     input("Email address", me.email);
     input("Password", "an example password");
     fireEvent.click(button("Create account"));

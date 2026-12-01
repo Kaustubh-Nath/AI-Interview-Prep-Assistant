@@ -2,7 +2,6 @@ streamlit==1.60.0
 groq==1.6.0
 python-dotenv==1.2.2
 pydantic==2.13.4
-numpy>=1.26,<3
 pandas>=2.2,<4
 plotly>=6,<7
 reportlab>=4.4,<5

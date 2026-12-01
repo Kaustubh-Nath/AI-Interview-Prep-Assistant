@@ -1,7 +1,7 @@
 """Argon2id credentials, bounded login attempts and revocable bearer sessions."""
 
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import timedelta
 from hashlib import sha256
 import re
 from typing import Protocol
