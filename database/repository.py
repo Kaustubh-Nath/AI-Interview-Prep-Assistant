@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from database.engine import Conflict, NotFound, StorageError
 from database.models import (
-    Answer, Compatibility, DimensionRecord, Evaluation, Interview, Job, JobSkill, Preferences, Profile,
+    ActiveInterview, Answer, Compatibility, DimensionRecord, Evaluation, Interview, Job, JobSkill, Preferences, Profile,
     ProfileDetail, Question, Recommendation, Roadmap, new_id, utc_now,
 )
 from models.analytics import AnalyticsQuestion, AnalyticsSession
@@ -263,8 +263,12 @@ class OwnedRepository:
 
     def delete_interview(self, record_id: str) -> None:
         self.session.delete(self._owned_session(record_id))
+        self.session.execute(delete(ActiveInterview).where(ActiveInterview.owner_id == self.owner_id,
+                                                          ActiveInterview.id == record_id))
 
     def clear_interviews(self) -> None:
+        self.session.execute(delete(ActiveInterview).where(ActiveInterview.owner_id == self.owner_id,
+            ActiveInterview.id.in_(select(Interview.id).where(Interview.owner_id == self.owner_id))))
         self.session.execute(delete(Interview).where(Interview.owner_id == self.owner_id))
 
     def preferences(self) -> tuple[UserPreferences, str | None]:
@@ -320,3 +324,13 @@ class OwnedRepository:
         ).values(status=status, revision=new_id())).rowcount
         if not changed:
             raise Conflict("The recommendation is unavailable or has changed. Reload and try again.")
+
+    def roadmap_ids(self, *, offset: int, limit: int) -> list[str]:
+        return list(self.session.scalars(select(Roadmap.interview_id).join(Interview).where(
+            Interview.owner_id == self.owner_id,
+        ).order_by(Roadmap.created_at.desc(), Roadmap.interview_id).offset(offset).limit(limit)))
+
+    def delete_roadmap(self, record_id: str) -> None:
+        interview = self._owned_session(record_id)
+        if not self.session.execute(delete(Roadmap).where(Roadmap.interview_id == interview.id)).rowcount:
+            raise NotFound("Saved roadmap is unavailable.")

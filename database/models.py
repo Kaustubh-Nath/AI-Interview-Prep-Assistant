@@ -244,3 +244,18 @@ class Preferences(Timestamped, Base):
     revision: Mapped[str] = mapped_column(String(64), default=new_id)
     values: Mapped[dict] = mapped_column(JSON)
     schema_version: Mapped[int] = mapped_column(default=1)
+
+class ActiveInterview(Identifier, Owned, Timestamped, Base):
+    __tablename__ = "active_interviews"
+    __table_args__ = (
+        CheckConstraint("kind IN ('practice','mock')", name="ck_active_kind"),
+        CheckConstraint("revision >= 1", name="ck_active_revision"),
+    )
+
+    kind: Mapped[str] = mapped_column(String(12))
+    revision: Mapped[int] = mapped_column(Integer)
+    payload: Mapped[dict] = mapped_column(JSON)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime(), index=True)
+    lease_until: Mapped[datetime | None] = mapped_column(UTCDateTime())
+    operation: Mapped[str | None] = mapped_column(String(64))
+    last_operation: Mapped[str | None] = mapped_column(String(64))

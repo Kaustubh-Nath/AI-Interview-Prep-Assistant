@@ -11,6 +11,10 @@ class ConfigurationError(InterviewError):
 class ProviderError(InterviewError):
     """Groq could not complete the request."""
 
+    def __init__(self, message: str, code: str | None = None):
+        super().__init__(message)
+        self.code = code
+
 
 class ResponseError(InterviewError):
     """The model response was empty, incomplete or invalid."""

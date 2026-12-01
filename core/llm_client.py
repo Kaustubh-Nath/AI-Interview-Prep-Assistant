@@ -122,7 +122,7 @@ class GroqClient:
             log_failure(event, status=status, attempt=attempt)
             delay = _retry_delay(attempt, retry_after)
             if not retry or attempt == self.settings.max_attempts or delay is None:
-                raise ProviderError(message)
+                raise ProviderError(message, event)
             time.sleep(delay)
 
         raise AssertionError("Groq attempt count must be positive")

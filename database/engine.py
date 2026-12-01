@@ -15,7 +15,7 @@ from alembic.runtime.migration import MigrationContext
 from config.settings import DEFAULT_ENV_FILE
 from core.exceptions import InterviewError
 
-SCHEMA_HEAD = "phase6_0001"
+SCHEMA_HEAD = "phase7_0001"
 
 
 class StorageError(InterviewError):

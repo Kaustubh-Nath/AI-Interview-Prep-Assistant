@@ -150,3 +150,11 @@ class Persistence:
             "jobs": jobs, "interviews": interviews, "preferences": preferences.model_dump(mode="json"),
             "privacy": "Generated feedback may contain excerpts even when submitted answers are omitted.",
         }
+
+    def roadmap_ids(self, token: str, **pagination):
+        with self._scope(token) as repository:
+            return repository.roadmap_ids(**pagination)
+
+    def delete_roadmap(self, token: str, record_id: str):
+        with self._scope(token) as repository:
+            repository.delete_roadmap(record_id)

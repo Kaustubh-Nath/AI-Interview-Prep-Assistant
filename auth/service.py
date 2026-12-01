@@ -26,6 +26,10 @@ class AuthenticationError(StorageError):
     """Invalid, expired, revoked or throttled authentication."""
 
 
+class AuthenticationThrottled(AuthenticationError):
+    """A local authentication attempt limit was reached."""
+
+
 @dataclass(frozen=True)
 class Identity:
     id: str
@@ -83,7 +87,7 @@ class LocalAuthentication:
                 permitted = self._bucket(session, action + ":" + _digest(email), window, 5)
             session.execute(delete(AttemptBucket).where(AttemptBucket.window < window - 1))
         if not permitted:
-            raise AuthenticationError("Unable to authenticate now. Try again in a few minutes.")
+            raise AuthenticationThrottled("Unable to authenticate now. Try again in a few minutes.")
 
     def register(self, email: str, password: str) -> None:
         normalized = self._email(email)
