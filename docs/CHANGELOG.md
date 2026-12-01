@@ -96,3 +96,16 @@ Phase 2 verification passed 99 automated tests. The original 55 Phase 1 tests al
 - Persisted confirmed profiles, selected jobs, finalized interviews, evaluations, roadmap progress and preferences.
 - Added historical analytics, report downloads, personal data export and confirmed deletion.
 - Kept guest workflows available. The production identity provider and public deployment remain future work.
+
+## Phase 7 — FastAPI backend
+
+- Added a versioned API for accounts, profiles, skills, jobs, active interviews, history, analytics, roadmaps and reports.
+- Added owner-scoped active-state restoration, mutation revisions, operation reservations and atomic archival.
+- Added browser request protections, AI quotas and dedicated active Simulation projections.
+- Added the API reference and preserved independent Streamlit execution.
+
+## Phase 8 — React frontend integration
+
+- Added an authenticated React frontend matching the supplied Stitch design system.
+- Connected accounts, candidate profiles, skills, job intelligence, practice, adaptive mock interviews, assessment analytics, history, report downloads and learning roadmaps.
+- Added frontend tests, screenshot references, and a screen-to-API map. A new additive question position in active responses supports sparse Practice navigation.

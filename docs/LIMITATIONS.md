@@ -45,3 +45,11 @@ Timers are observed at interactions and around requests. In-flight requests cann
 ## Phase 6 persistence limitations
 
 Local accounts are intended for private development. Public use requires managed identity, TLS, audited deployment configuration, encrypted storage and backups, a documented retention and restore policy, and an account recovery process. SQLite was verified locally; PostgreSQL SQL generation was checked offline. Active drafts are held in Streamlit memory and cannot be restored after loss of the connection. Deleting local records does not erase data already delivered to external services, downloaded files or retained backups.
+
+## Phase 7 API limitations
+
+The HTTP account provider is private-development only. Production OIDC, TLS, deployment hardening and PostgreSQL runtime verification remain release prerequisites. Backend active sessions are available by ID, expire after 24 hours and use request-driven timing. Expired rows are pruned for returning owners, and unattended cleanup needs an operator process. A provider call can repeat if a process fails after transmission, while revision and reservation checks protect committed results. Saved-record exports omit active drafts. Streamlit continues to use its own temporary active workspace state.
+
+## Phase 8 frontend limitations
+
+The application uses development local identity. Managed production identity, HTTPS, deployment validation and live PostgreSQL testing remain release prerequisites. Live Groq browser workflows were not verified in Phase 8. Scheduling, voice telemetry, resume tooling and a standalone curated question bank shown in draft mockups are outside the available API. The browser restores committed drafts and prompts before leaving an unsaved editor through workspace links.

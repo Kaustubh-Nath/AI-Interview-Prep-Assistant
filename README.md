@@ -133,3 +133,40 @@ $env:APP_AUTH_MODE = "local"
 Register on the sign-in page. Choose a password with 12 to 512 characters. Completed interviews and finalized Practice Studio sessions go to Interview History. Account Settings contains preferences, personal data export and account deletion. To use another database, set `DATABASE_URL` in the shell or local `.env` before running both Alembic and the app. The default is `sqlite:///.local-data/interview.sqlite3`. For PostgreSQL use a `postgresql+psycopg://` URL with credentials supplied through a secret store.
 
 Run `python -m alembic current` to inspect the schema revision. The app never migrates or resets it on startup. See [database design](docs/DATABASE_DESIGN.md) for upgrade and rollback guidance and public deployment prerequisites.
+
+## Phase 7 FastAPI development server
+
+Install the current development requirements and migrate the same database used by Streamlit. Then run the API on loopback:
+
+```powershell
+.\venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\venv\Scripts\python.exe -m alembic upgrade head
+$env:APP_AUTH_MODE = "local"
+$env:API_SECURE_COOKIE = "false"
+.\venv\Scripts\python.exe -m uvicorn api.main:app --host 127.0.0.1 --port 8000
+```
+
+Open `http://127.0.0.1:8000/docs` to explore the API. Check `/health` for process health and `/ready` for database readiness. Run the existing Streamlit entry point independently with `python -m streamlit run app.py`. The insecure cookie setting above is solely for HTTP loopback development. See [API reference](docs/API_REFERENCE.md) for the production prerequisites and consent, revision and error contracts.
+
+## Phase 8 React frontend
+
+Start FastAPI in one PowerShell terminal at the repository root:
+
+```powershell
+python -m pip install -r requirements-dev.txt
+python -m alembic upgrade head
+$env:APP_AUTH_MODE = "local"
+$env:API_SECURE_COOKIE = "false"
+$env:API_ALLOWED_ORIGINS = "http://127.0.0.1:5173"
+python -m uvicorn api.main:app --host 127.0.0.1 --port 8000
+```
+
+Start the frontend in a second terminal at the repository root:
+
+```powershell
+Set-Location frontend
+npm.cmd ci
+npm.cmd run dev -- --strictPort
+```
+
+Open `http://127.0.0.1:5173`. Use the same hostname for development URLs. Vite proxies `/api` to port 8000. Set `API_PROXY_TARGET` for a different development backend or `VITE_API_BASE_URL` to override the browser-visible base, including `/api/v1`. Keep Groq keys in the backend environment. The insecure cookie setting is for HTTP loopback only. Run `npm.cmd test`, `npm.cmd run typecheck`, `npm.cmd run lint`, or `npm.cmd run build` from `frontend/`. See the [frontend design and screen mapping](docs/FRONTEND_DESIGN.md).

@@ -179,3 +179,20 @@ Phase 4 originally used integer scores. Phase 5 permits decimals and preserves t
 5. Reconstruct historical analytics from questions, answers and evaluation records using the Phase 5 calculations and the evaluation's stored rubric version.
 
 No extra Groq requests are needed to retrieve history or generate reports.
+
+## Phase 7 active operation protocol
+
+1. Authenticate and find the owner-scoped session. Check its revision, expiration, prior operation ID and consent.
+2. Claim the current revision in a short transaction with a random reservation and deadline.
+3. Run the existing practice or mock transition and Groq work outside that transaction.
+4. Verify the reservation and revision are still current, recheck personalization, and write the new state. Archive a completed state in the same transaction.
+5. For a lost response replay the same operation ID. An explicit retry of a provider failure uses a fresh operation ID and the current revision.
+
+A concurrent consent withdrawal changes the revision and clears the reservation so an in-flight result cannot commit. This cannot recall data already sent to the provider.
+
+## Phase 8 interview synchronization
+
+1. Resolve the owned session ID from the URL or current browser tab and fetch the latest server state.
+2. Submit explicit operations with the current revision and an operation ID. Send evaluation consent only after candidate selection.
+3. Update the query cache with committed state. Refetch on conflicts. A rejected or failed AI mutation never automatically repeats.
+4. Render only fields the server permits. Treat the server timer and progression as authoritative.

@@ -259,3 +259,24 @@ flowchart LR
 ```
 
 The database owns saved records. Streamlit owns widget state, consent and active workflows. Finalized snapshots are validated before recording. PostgreSQL is a configurable target. Production OIDC, FastAPI and React remain later-phase work. See [database design](DATABASE_DESIGN.md).
+
+## Phase 7 server boundary
+
+```mermaid
+flowchart LR
+    Browser[Browser client] --> HTTP[FastAPI /api/v1]
+    HTTP --> Authentication[Existing authentication]
+    HTTP --> Existing[Existing domain services]
+    HTTP --> Active[Active interview service]
+    Active --> Store[(Versioned database state)]
+    Active --> Existing
+    Existing --> Groq[Centralized Groq client]
+    Existing --> Saved[(Owned interviews and reports)]
+    Streamlit --> Existing
+```
+
+HTTP handlers are synchronous and use the framework's worker threads for database and Groq calls. The ownership and transaction boundaries remain reusable outside Streamlit, and HTTP response models control which fields each client can see. React remains proposed. [API reference](API_REFERENCE.md)
+
+## Phase 8 client boundary
+
+React Router provides shared public and authenticated navigation. Feature pages use TanStack Query and a typed fetch client. The browser receives public API responses while FastAPI controls authorization, interview state, adaptive decisions and provider calls. Vite uses a same-host development proxy. Streamlit remains a separate interface. [Frontend design and component flow](FRONTEND_DESIGN.md)

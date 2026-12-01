@@ -69,3 +69,11 @@ The owner approved planning for a dedicated professional frontend before deploym
 Implementation began from `v2-development` tracking `origin/v2-development`, with local refs at the successfully pushed Phase 5 checkpoint `eff8226`. The owner reported that Phase 5 worked during manual verification. Individual Phase 5 checks were not separately confirmed. Phase 4 remains at 12 of 16 explicitly marked checks.
 
 Added SQLite/PostgreSQL engine configuration, an initial Alembic revision, private local authentication, owner-scoped data services, persistent history and user data controls. Streamlit remains the development interface. FastAPI and React are proposed work.
+
+## Phase 7 — FastAPI backend
+
+The branch was `v2-development` tracking `origin/v2-development`; the pre-change suite passed 213 tests. Added versioned API endpoints, development cookie authentication, an active-session migration and isolated SQLite API tests. Kept Streamlit as a development interface. See [TESTING.md](TESTING.md) for the verification boundary.
+
+## Phase 8 — Stitch frontend
+
+Retained the supplied HTML and PNG references under `stitch-export/`. Rebuilt their layout patterns with reusable React features and replaced synthetic scores, outdated resume workflows and unsupported controls with API-backed screens. Chromium verified local account and profile workflows, and representative screenshots were inspected.

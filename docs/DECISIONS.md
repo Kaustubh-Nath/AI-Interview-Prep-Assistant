@@ -68,3 +68,11 @@ Build a dedicated professional frontend before production deployment. Persistenc
 ## Phase 6 — Authentication and relational persistence
 
 Use Argon2id-based local accounts in explicitly enabled private development environments. Production OIDC requires a configured provider and an issuer/subject identity mapping. Keep token validation and repository ownership checks upstream of UI actions. Keep stable relational identifiers and constraints for the record graph, with versioned JSON only for flexible payloads. Store completed or finalized sessions and leave active drafts in memory.
+
+## Phase 7 — HTTP session transport and persistence
+
+Use a host-only HttpOnly session cookie and explicit origin/header checks for browser mutations. Keep the existing private local identity provider as an opt-in development mechanism. Store backend-owned active states with schema version and revision. Use expiring operation reservations and short transactions so database rows do not stay locked during Groq calls. Retain the existing adaptive policy and use an explicit active Simulation response with no evaluation or reference answer fields.
+
+## Phase 8 — Adapt the supplied design to available operations
+
+Keep the Stitch colors, typography, editorial layouts and visual asset. Use local theme preference and accessible buttons and dialogs. Replace unavailable controls and unsupported claims with direct navigation to real workflows. Keep owned drafts and reports on the backend and use a typed client for credentials, CSRF and revision-based requests.

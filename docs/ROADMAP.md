@@ -32,13 +32,19 @@ Phase 5 implements completed-session analytics, dimension scoring, comparisons, 
 
 Phase 6 adds opt-in private local accounts, SQLAlchemy and Alembic storage, user-owned history, preferences and data controls. See [DATABASE_DESIGN.md](DATABASE_DESIGN.md) and [TESTING.md](TESTING.md) for the verification boundaries.
 
-## Proposed development sequence after Phase 6
+## Phase 7 — FastAPI Backend REST API
+
+Phase 7 adds the versioned development API and database-backed active interview state. Production identity and PostgreSQL runtime verification remain release prerequisites. [API reference](API_REFERENCE.md)
+
+## Phase 8 — Professional React frontend
+
+Phase 8 integrates the supplied Stitch layouts and the FastAPI development contract. Full-stack security and performance verification is future work. [Frontend design](FRONTEND_DESIGN.md)
+
+## Proposed development sequence after Phase 8
 
 | Phase | Scope |
 | --- | --- |
-| 7 | Backend REST API Development using FastAPI |
-| 8 | Professional Frontend Development using React, TypeScript, Vite, Tailwind CSS and suitable UI libraries |
 | 9 | Full-stack Integration, Security, Performance Optimization and Final Testing |
 | 10 | Production Deployment and Academic Project Documentation |
 
-Phases 7–10 are proposed future work and each requires separate authorization. Retain Streamlit for development and testing where practical. During Phases 5 and 6, keep core services reusable outside Streamlit so the future REST API can expose them without duplicating business logic.
+Phases 9 and 10 are proposed future work and each requires separate authorization. Retain Streamlit for development and testing where practical. During Phases 5 and 6, keep core services reusable outside Streamlit so the future REST API can expose them without duplicating business logic.

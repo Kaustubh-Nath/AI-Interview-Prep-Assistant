@@ -136,3 +136,20 @@ For a manual check, complete a synthetic Mock Interview or finalize Practice wit
 - Mocked Streamlit workflows verify completed-session capture, save retries without extra Groq calls, no active Simulation archive, and removal of history exports after confirmed deletion. No live Groq or managed identity verification was performed.
 - PostgreSQL: generated migration SQL offline. PostgreSQL runtime behavior remains unverified.
 - The Phase 5 manual result is owner-reported successful without separate checklist confirmations. Phase 4 remains 12 of 16 explicitly marked checks.
+
+## Phase 7 — API and regression verification
+
+- Pre-change baseline on v2-development: 213 passed in 35.83 seconds.
+- Final regression on Python 3.12.10: 228 passed in 59.04 seconds. The original 213 cases were retained and 15 HTTP integration cases were added.
+- The original venv launcher could not resolve its base Python. The run used the workspace Python 3.12.10 runtime, existing venv dependencies, FastAPI 0.136.1 and its annotation dependency, and an isolated pytest scratch directory. The original venv was preserved.
+- The final run recorded 262 warnings: the existing AnyIO pytest compatibility warning, 260 metadata deprecations during Streamlit tests, and one Starlette TestClient HTTPX deprecation. No global warning filter or project code suppression was installed.
+- Isolated SQLite tests covered authentication expiry and revocation, cross-user access, consent withdrawal while an AI request is in flight, stale revisions, concurrent generation, adaptive policy, Simulation concealment, application quotas, active expiration, time limits, archive rollback, report privacy and history deletion. Groq was mocked.
+- A loopback Uvicorn smoke check returned HTTP 200 for /health, /ready, /docs and /openapi.json. OpenAPI defines 60 method/path operations including the two probes.
+- SQLite was upgraded from phase6_0001 to phase7_0001. Alembic reported no schema drift. PostgreSQL DDL was generated offline. Live PostgreSQL, managed identity and Groq remain unverified for Phase 7.
+
+## Phase 8 — Frontend and regression verification
+
+- Frontend: 11 Vitest and React Testing Library tests passed. Mock HTTP cases verified protected navigation, login, registration, session expiry, theme switching, profile and custom skills, job consent and gap distinctions, sparse Practice draft recovery, Simulation concealment, roadmap revision updates and report opt-in.
+- TypeScript strict checking, ESLint and the Vite production build passed. Rollup reported two annotation placement warnings in the Zod package.
+- Backend: all 228 tests passed in 44.82 seconds using Python 3.12.10 and the Phase 7 workspace runtime fallback. The same 262 dependency warnings were reported. SQLite and the Phase 7 schema were used, with Groq mocked.
+- Chromium: local FastAPI and Vite verified registration, sign-in, protected navigation, a confirmed profile with a catalogue and custom skill, reload restoration, a dark dashboard, Simulation setup consent, personal data download, sign-out and mobile layout. Inspected desktop light, desktop dark and mobile light screenshots. Live Groq generation was not exercised in the browser.

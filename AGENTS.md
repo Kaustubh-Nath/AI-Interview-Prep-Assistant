@@ -8,7 +8,7 @@
 
 ## Authorized phase and future architecture
 
-- The current authorization covers Phase 6. [docs/ROADMAP.md](docs/ROADMAP.md) records proposed work for Phases 7 through 10. Start each later phase only after separate authorization.
-- In Phase 6, keep evaluation, analytics, reporting, candidate management and interview orchestration independent of Streamlit widgets and session state where practical. Use explicit inputs and validated outputs so Streamlit and a later FastAPI adapter can call the same services.
-- Retain Streamlit as a development and testing interface where practical. The proposed production frontend uses React, TypeScript, Vite and Tailwind CSS, with UI libraries selected in Phase 8.
-- Keep Groq credentials in server-side configuration. The future frontend may call authenticated application endpoints and must never receive Groq credentials. API implementation, frontend scaffolding and frontend dependency installation belong to their respective later phases.
+- The current authorization covers Phase 8. [docs/ROADMAP.md](docs/ROADMAP.md) records proposed work for Phases 9 and 10. Start each later phase only after separate authorization.
+- Keep evaluation, analytics, reporting, candidate management and interview orchestration independent of Streamlit widgets and session state where practical. Use explicit inputs and validated outputs so Streamlit and the FastAPI adapter can call the same services.
+- Retain Streamlit as a development and testing interface where practical. The frontend uses React, TypeScript, Vite and Tailwind CSS, with the UI libraries recorded in the frontend design documentation.
+- Keep Groq credentials in server-side configuration. The frontend calls authenticated application endpoints and must never receive Groq credentials. Frontend scaffolding and dependencies belong to Phase 8.

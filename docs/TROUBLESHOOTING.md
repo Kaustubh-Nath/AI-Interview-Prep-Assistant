@@ -85,3 +85,17 @@ An active session is not available in history. End a Mock Interview or finalize 
 - On a profile revision conflict, reload the saved profile before editing again. Recompute a saved compatibility assessment after a confirmed profile change.
 - A failed finalized-session save can retry on a rerun in the same Streamlit connection. Keep that connection open until the saved record appears in History.
 - Re-sign in after expiry. A browser refresh or lost Streamlit connection can clear temporary drafts.
+
+## Phase 7 — API development
+
+- If `/ready` returns 503, confirm the API and Alembic use the same database and run `python -m alembic upgrade head`.
+- If requests return 403, use an explicitly allowed origin and send `X-Interview-CSRF: 1`.
+- If login succeeds but the cookie is absent on later HTTP requests, use the same loopback hostname and the HTTP-only development setting described in the README.
+- If an active operation returns 409, refetch state. Use the returned revision for the next operation, or wait if the reservation is still active.
+- The original Windows venv points to a base interpreter path inaccessible in the tool environment. The regression suite used the workspace Python 3.12 runtime with existing venv packages and a fresh temporary path. The existing environment was preserved.
+
+## Phase 8 frontend development
+
+- Keep `127.0.0.1` consistent for the Vite and FastAPI hostnames. If a browser mutation returns 403, check the API origin allowlist, Vite port and CSRF header.
+- For failed or timed-out interview operations, restore the current session before using retry. A failed initial creation can be recovered with its original operation identifier while the setup is open.
+- Restart the Vite server after changing frontend environment variables.

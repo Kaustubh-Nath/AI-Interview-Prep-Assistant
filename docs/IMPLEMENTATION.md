@@ -74,3 +74,11 @@ Configuration supports six categories, three difficulty levels, two modes, three
 ## Phase 6 implementation
 
 `database/engine.py` configures portable SQLAlchemy transactions and migration checks. `database/models.py` and `database/repository.py` define constraints and scoped persistence. `auth/service.py` manages identity, passwords and sessions. `services/persistence_service.py` composes authentication, domain validation, analytics and exports. `ui/account.py`, `ui/analytics_state.py` and `ui/interview_history.py` adapt them for Streamlit. Alembic revisions are reviewed source files. Historical evaluations use their stored rubric version and preserve legacy overall-only evaluations.
+
+## Phase 7 implementation
+
+FastAPI composition lives in `api/main.py`. Cookie, CORS and body checks use `api/security.py` and `api/dependencies.py`. `api/records.py` and `api/interviews.py` expose existing services. `api/contracts.py` defines public projections, including a separate Simulation response. `services/active_interviews.py` handles operation reservations, state restoration, consent and atomic archiving. The `phase7_0001` Alembic revision adds the active interview table and leaves the Phase 6 migration intact.
+
+## Phase 8 implementation
+
+The `frontend/` application uses React, strict TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, Lucide, Recharts, React Hook Form and Zod. Shared controls live in `src/ui.tsx`. The API client and types live in `src/api.ts`. Profile, settings, job, interview and reporting modules hold their own presentation state. Charts load separately. The frontend consumes one additive backend turn position field for sparse Practice lists.
