@@ -1,8 +1,6 @@
-"""Capture finalized work once and keep it independent of the active workspace."""
+"""Build detached, completed-session snapshots without a UI dependency."""
 
 from datetime import datetime, timezone
-
-import streamlit as st
 
 from models.analytics import AnalyticsQuestion, AnalyticsSession
 from models.mock_interview import Status
@@ -23,7 +21,6 @@ def _row(number, turn) -> AnalyticsQuestion:
 
 
 def archive_session(history: dict, seen: set, session: AnalyticsSession) -> bool:
-    """Snapshot a record once, including after the history has been cleared."""
     if session.id in seen:
         return False
     history[session.id] = session.model_copy(deep=True)
@@ -31,30 +28,25 @@ def archive_session(history: dict, seen: set, session: AnalyticsSession) -> bool
     return True
 
 
-def capture_completed_sessions() -> None:
-    mock = st.session_state.get("mi_state")
-    practice = st.session_state.get("ps_session")
-    history = st.session_state.setdefault("analytics_history", {})
-    seen = st.session_state.setdefault("analytics_seen", set())
+def completed_snapshots(mock, practice):
     now = datetime.now(timezone.utc)
-    if mock is not None and mock.status == Status.COMPLETED and mock.id not in seen:
+    if mock is not None and mock.status == Status.COMPLETED:
         cfg = mock.config
-        archive_session(history, seen, AnalyticsSession(
+        yield AnalyticsSession(
             id=mock.id, session_type="Mock Interview", role=cfg.target_role, category=cfg.category,
-            configuration=cfg, recorded_at=now, completion_reason=mock.completion_reason.value,
-            completion_status="Completed", configured_questions=cfg.question_count,
-            active_seconds=mock.accumulated_seconds,
+            configuration=cfg, recorded_at=now, started_at=mock.created_at,
+            strategy=[decision.model_dump(mode="json") for decision in mock.decisions],
+            context_fingerprint=mock.context_fingerprint,
+            completion_reason=mock.completion_reason.value, completion_status="Completed",
+            configured_questions=cfg.question_count, active_seconds=mock.accumulated_seconds,
             questions=[_row(i, turn) for i, turn in enumerate(mock.turns, 1)],
-        ))
-    if practice is not None and getattr(practice, "finalized", False) and practice.id not in seen:
+        )
+    if practice is not None and practice.finalized:
         cfg = practice.configuration
-        archive_session(history, seen, AnalyticsSession(
+        yield AnalyticsSession(
             id=practice.id, session_type="Practice Studio", role=cfg.target_role, category=cfg.category,
-            configuration=cfg, recorded_at=now, completion_reason=practice.completion_reason,
+            configuration=cfg, recorded_at=now, started_at=practice.created_at,
+            context_fingerprint=practice.context_fingerprint.hex(), completion_reason=practice.completion_reason,
             completion_status="Finalized", configured_questions=cfg.question_count,
             questions=[_row(i, turn) for i, turn in enumerate(practice.presented_turns.values(), 1)],
-        ))
-
-
-def clear_history() -> None:
-    st.session_state["analytics_history"] = {}
+        )

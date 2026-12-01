@@ -1,5 +1,6 @@
 """Evaluate a candidate answer and validate the returned feedback."""
 
+from datetime import datetime, timezone
 from typing import TypeVar
 from uuid import uuid4
 
@@ -55,7 +56,7 @@ def _evaluate(
             )
             return schema(
                 **result.model_dump(exclude={"dimensions", "score"}),
-                score=assessment.weighted_score, assessment=assessment,
+                score=assessment.weighted_score, assessment=assessment, evaluated_at=datetime.now(timezone.utc),
             )
         except ResponseError:
             if attempt:

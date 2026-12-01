@@ -169,3 +169,13 @@ compare only matching session types, roles, modes, starting difficulty and rubri
 ```
 
 Phase 4 originally used integer scores. Phase 5 permits decimals and preserves the exhaustive thresholds: at most 3, above 3 through 6, above 6 through 8, and above 8. No uncovered interval required a policy correction.
+
+## Phase 6 persistence and invalidation
+
+1. Resolve the authenticated token to a current owner.
+2. Scope the record query to that owner and use one transaction for the write and its related rows.
+3. On profile or preference edits, compare the expected revision before writing. For saved compatibility results, compare the underlying profile revision before marking results current.
+4. On finalization, index the snapshot by owner and stable session ID. Preserve completed results if a retry finds the same record.
+5. Reconstruct historical analytics from questions, answers and evaluation records using the Phase 5 calculations and the evaluation's stored rubric version.
+
+No extra Groq requests are needed to retrieve history or generate reports.

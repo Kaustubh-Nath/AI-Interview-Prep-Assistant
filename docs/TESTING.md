@@ -127,3 +127,12 @@ Synthetic ReportLab summary and appendix reports rendered as two and four pages.
 Phase 4 manual verification remains **12 of 16 user-reported checks complete**. Phase 5 live Groq and Community Cloud verification remain pending.
 
 For a manual check, complete a synthetic Mock Interview or finalize Practice with skipped and unevaluated turns. Confirm separate coverage and score, check filters and a rubric breakdown, compare compatible or incompatible sessions, download both export formats with and without the appendix, and clear history. During an active Simulation, verify that the session is absent from analytics.
+
+## Phase 6 — Executed regressions and migration checks
+
+- Pre-change baseline on v2-development at eff8226: 195 passed in 26.47 seconds.
+- Final regression: 213 passed in 34.34 seconds, retaining the original 195 cases and adding 18. The run recorded 261 dependency/runtime deprecation warnings from AnyIO and importlib metadata. The workspace Python 3.12 runtime loaded the venv packages because the venv launcher could not resolve its original base interpreter. A fresh workspace pytest temp directory and disabled cache provider avoided access errors in the existing pytest directories.
+- SQLite: upgraded a clean isolated database to phase6_0001, checked current revision, and ran Alembic drift detection. Automated tests cover upgrade, downgrade and re-upgrade on a disposable database, foreign key and check constraints, rollback, owner isolation, two-user CRUD and export, authentication, bounded attempts, expiration, saved profile and job revisions, historical analytics, legacy evaluations, preferences, roadmap, deletion, and logout state clearing.
+- Mocked Streamlit workflows verify completed-session capture, save retries without extra Groq calls, no active Simulation archive, and removal of history exports after confirmed deletion. No live Groq or managed identity verification was performed.
+- PostgreSQL: generated migration SQL offline. PostgreSQL runtime behavior remains unverified.
+- The Phase 5 manual result is owner-reported successful without separate checklist confirmations. Phase 4 remains 12 of 16 explicitly marked checks.

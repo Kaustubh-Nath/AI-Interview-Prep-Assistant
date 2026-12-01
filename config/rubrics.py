@@ -16,5 +16,8 @@ def validate_weights(weights: dict[str, int]) -> None:
         raise ValueError("Rubric weights must be positive integers totaling 100 percent")
 
 
+RUBRIC_VERSIONS = {RUBRIC_VERSION: RUBRICS}
+
+
 for _weights in RUBRICS.values():
     validate_weights(_weights)

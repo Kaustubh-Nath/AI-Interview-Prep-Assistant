@@ -243,3 +243,19 @@ During Phase 5 and the future Phase 6, keep evaluation, analytics, reporting, ca
 Phase 7 proposes REST adapters for these service areas with server-side validation, authentication and authorization. Phase 8 proposes a browser client built with React, TypeScript, Vite and Tailwind CSS, using UI libraries chosen during that phase. Streamlit can remain available for development and regression checks. Phase 9 integrates and hardens the system before Phase 10 deploys it.
 
 The proposed browser client calls the application API. Groq requests stay behind the server-side client, and Groq credentials must never be included in frontend configuration, browser bundles, API responses or client logs.
+
+## Phase 6 persistence boundary
+
+```mermaid
+flowchart LR
+  UI[Streamlit adapters] --> Auth[Authentication service]
+  UI --> P[Persistence service]
+  P --> Auth
+  P --> Repo[Owner-scoped repository]
+  Repo --> Session[Explicit SQLAlchemy transaction]
+  Auth --> Session
+  Session --> DB[(SQLite or configured PostgreSQL)]
+  P --> Analysis[Existing analytics and report services]
+```
+
+The database owns saved records. Streamlit owns widget state, consent and active workflows. Finalized snapshots are validated before recording. PostgreSQL is a configurable target. Production OIDC, FastAPI and React remain later-phase work. See [database design](DATABASE_DESIGN.md).

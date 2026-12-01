@@ -36,7 +36,7 @@ def analytics_export(session: AnalyticsSession, profile: CandidateContext | None
                        for item in rows if item["score"] is not None})
     return {
         "schema_version": "1.0",
-        "session": session.model_dump(mode="json", exclude={"questions", "id"}),
+        "session": session.model_dump(mode="json", exclude={"questions", "id", "context_fingerprint"}),
         "rubric_versions": versions,
         "metric_definitions": METRIC_DEFINITIONS, "metrics": metrics, "preparation_indicator": readiness(metrics),
         "breakdowns": {field: breakdown(session.questions, field)

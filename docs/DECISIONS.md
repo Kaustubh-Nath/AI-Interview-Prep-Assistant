@@ -64,3 +64,7 @@ Let Groq assess dimensions and let Python score them from versioned weights. Kee
 ## Roadmap revision after Phase 5
 
 Build a dedicated professional frontend before production deployment. Persistence and authentication come first, followed by the FastAPI adapter, the React frontend, full-stack integration and production deployment. These are proposed later phases. Keep Streamlit for development and testing where practical, and share validated Python services across interfaces. Groq remains server-side. See [ROADMAP.md](ROADMAP.md) and [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Phase 6 — Authentication and relational persistence
+
+Use Argon2id-based local accounts in explicitly enabled private development environments. Production OIDC requires a configured provider and an issuer/subject identity mapping. Keep token validation and repository ownership checks upstream of UI actions. Keep stable relational identifiers and constraints for the record graph, with versioned JSON only for flexible payloads. Store completed or finalized sessions and leave active drafts in memory.

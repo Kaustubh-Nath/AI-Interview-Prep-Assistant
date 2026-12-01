@@ -9,6 +9,7 @@ import pytest
 
 @pytest.fixture(autouse=True)
 def clean_environment(monkeypatch):
+    monkeypatch.setenv("APP_AUTH_MODE", "guest")
     for name in ("GROQ_API_KEY", "GROQ_MODEL", "GROQ_TIMEOUT_SECONDS", "GROQ_MAX_ATTEMPTS"):
         monkeypatch.delenv(name, raising=False)
 

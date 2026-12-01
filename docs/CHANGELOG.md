@@ -89,3 +89,10 @@ Phase 2 verification passed 99 automated tests. The original 55 Phase 1 tests al
 
 - Documented the proposed FastAPI and React architecture and the revised sequence through Phase 10.
 - Added guidance on service boundaries, Streamlit's development role and server-side Groq credentials. This revision changes documentation only.
+
+## Phase 6 — Database, Authentication and Persistence
+
+- Added an Alembic-managed, owner-scoped relational database and private local account mode.
+- Persisted confirmed profiles, selected jobs, finalized interviews, evaluations, roadmap progress and preferences.
+- Added historical analytics, report downloads, personal data export and confirmed deletion.
+- Kept guest workflows available. The production identity provider and public deployment remain future work.

@@ -1,6 +1,7 @@
 """Local practice state and minimal, opt-in personalization."""
 
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from hashlib import sha256
 import json
 from uuid import uuid4
@@ -77,6 +78,7 @@ class PracticeSession:
     current: int = 0
     previous_questions: list[str] = field(default_factory=list)
     id: str = field(default_factory=lambda: uuid4().hex)
+    created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     presented_turns: dict[str, PracticeTurn] = field(default_factory=dict)
     finalized: bool = False
     completion_reason: str = ""

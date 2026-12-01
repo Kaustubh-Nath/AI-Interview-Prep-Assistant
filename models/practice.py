@@ -1,5 +1,6 @@
 """Validated contracts for guided interview practice."""
 
+from datetime import datetime
 from typing import Annotated, Literal, get_args
 
 from pydantic import Field, field_validator, model_validator
@@ -73,6 +74,7 @@ class EvaluationFeedback(Record):
 class PracticeEvaluation(EvaluationFeedback):
     score: DimensionScore
     assessment: Assessment | None = None
+    evaluated_at: datetime | None = None
 
     @model_validator(mode="after")
     def apply_weighted_total(self) -> "PracticeEvaluation":

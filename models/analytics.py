@@ -41,4 +41,7 @@ class AnalyticsSession(Record):
     completion_status: Literal["Completed", "Finalized"]
     configured_questions: int = Field(ge=1)
     active_seconds: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    started_at: datetime | None = None
+    strategy: list[dict] = Field(default_factory=list)
+    context_fingerprint: str | None = Field(default=None, repr=False)
     questions: list[AnalyticsQuestion]

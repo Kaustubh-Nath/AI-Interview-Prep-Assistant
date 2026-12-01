@@ -118,3 +118,18 @@ Use **Clear candidate and job session** to remove the profile and job analysis f
 
 ## Author
 Kaustubh Nath
+
+## Phase 6 local accounts and history
+
+Guest mode is the default and stores work only for the current Streamlit session. For private local development with persistent accounts, use PowerShell:
+
+```powershell
+.\venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\venv\Scripts\python.exe -m alembic upgrade head
+$env:APP_AUTH_MODE = "local"
+.\venv\Scripts\python.exe -m streamlit run app.py
+```
+
+Register on the sign-in page. Choose a password with 12 to 512 characters. Completed interviews and finalized Practice Studio sessions go to Interview History. Account Settings contains preferences, personal data export and account deletion. To use another database, set `DATABASE_URL` in the shell or local `.env` before running both Alembic and the app. The default is `sqlite:///.local-data/interview.sqlite3`. For PostgreSQL use a `postgresql+psycopg://` URL with credentials supplied through a secret store.
+
+Run `python -m alembic current` to inspect the schema revision. The app never migrates or resets it on startup. See [database design](docs/DATABASE_DESIGN.md) for upgrade and rollback guidance and public deployment prerequisites.

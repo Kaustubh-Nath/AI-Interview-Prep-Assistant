@@ -41,3 +41,7 @@ Timers are observed at interactions and around requests. In-flight requests cann
 - Legacy or standalone scores lack dimensions. Standalone feedback has no question/session metadata and is outside the history.
 - PDF uses the bundled ReportLab Helvetica fonts, so unsupported writing systems may require future font coverage. Export feedback may contain excerpts even when the raw answer field is omitted.
 - Live Phase 5 verification is pending.
+
+## Phase 6 persistence limitations
+
+Local accounts are intended for private development. Public use requires managed identity, TLS, audited deployment configuration, encrypted storage and backups, a documented retention and restore policy, and an account recovery process. SQLite was verified locally; PostgreSQL SQL generation was checked offline. Active drafts are held in Streamlit memory and cannot be restored after loss of the connection. Deleting local records does not erase data already delivered to external services, downloaded files or retained backups.

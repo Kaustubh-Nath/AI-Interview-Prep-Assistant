@@ -35,12 +35,16 @@ def _clear() -> None:
 
 
 def _profile_defaults(profile: CandidateContext | None) -> None:
+    preferences = st.session_state.get("account_preferences")
     values = {
-        "ps_role": profile.target_role if profile else "Software Engineer",
-        "ps_level": profile.experience_level if profile else "Fresher",
+        "ps_role": profile.target_role if profile else (preferences.target_role if preferences and preferences.target_role else "Software Engineer"),
+        "ps_level": profile.experience_level if profile else (preferences.experience_level if preferences else "Fresher"),
         "ps_company": (profile.target_company or "") if profile else "",
         "ps_topic": profile.preferred_interview_topics[0] if profile and profile.preferred_interview_topics else "",
     }
+    if preferences:
+        values.update(ps_category=preferences.category, ps_difficulty=preferences.difficulty,
+                      ps_count=min(MAX_QUESTIONS, preferences.question_count))
     previous = st.session_state.get("ps_defaults", {})
     if values != previous:
         for key, value in values.items():

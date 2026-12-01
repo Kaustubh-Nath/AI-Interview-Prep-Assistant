@@ -8,7 +8,10 @@ from config.settings import Settings, load_settings
 from core.exceptions import InterviewError
 from core.llm_client import GroqClient
 from models.schemas import QuestionGenerationResponse
-from services.analytics_history import capture_completed_sessions
+from database.engine import StorageError
+from ui.account import binding, prepare_account, render_account_settings
+from ui.analytics_state import capture_completed_sessions
+from ui.interview_history import render_interview_history
 from services.answer_evaluator import evaluate_answer
 from services.question_generator import generate_questions
 from ui.candidate_intelligence import preserve_candidate_inputs, render_candidate_intelligence
@@ -41,16 +44,40 @@ with Path(__file__).with_name("style.css").open(encoding="utf-8") as css:
         unsafe_allow_html=True
     )
 
+try:
+    account_secrets = st.secrets.to_dict()
+except StreamlitSecretNotFoundError:
+    account_secrets = {}
+prepare_account(account_secrets)
+
 preserve_candidate_inputs()
 preserve_practice_inputs()
 preserve_mock_inputs()
 capture_completed_sessions()
-workspace = st.sidebar.radio("Workspace", ["Interview Practice", "Candidate Intelligence", "Mock Interview", "Performance Analytics"])
+workspaces = ["Interview Practice", "Candidate Intelligence", "Mock Interview", "Performance Analytics"]
+if binding():
+    workspaces.extend(["Interview History", "Account Settings"])
+workspace = st.sidebar.radio("Workspace", workspaces)
+if workspace in {"Interview History", "Account Settings"}:
+    try:
+        if workspace == "Interview History":
+            render_interview_history(binding())
+        else:
+            render_account_settings(binding())
+    except StorageError as error:
+        st.error(str(error))
+    st.stop()
 if workspace == "Candidate Intelligence":
-    render_candidate_intelligence(app_settings)
+    try:
+        render_candidate_intelligence(app_settings)
+    except StorageError as error:
+        st.error(str(error))
     st.stop()
 if workspace == "Performance Analytics":
-    render_performance_analytics()
+    try:
+        render_performance_analytics()
+    except StorageError as error:
+        st.error(str(error))
     st.stop()
 if workspace == "Mock Interview":
     render_mock_interview(app_settings)

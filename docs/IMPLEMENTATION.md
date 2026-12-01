@@ -70,3 +70,7 @@ Configuration supports six categories, three difficulty levels, two modes, three
 - `analytics/metrics.py` and `analytics/insights.py` provide local metrics, sample-aware observations, comparisons and learning recommendations.
 - `ui/performance_analytics.py` renders overview cards, Plotly charts, rubric breakdowns, filters and exports. `services/report_generator.py` renders ReportLab PDFs with paginated tables and an optional flowing appendix.
 - NumPy and Pandas are direct dependencies for variability and table/chart data. Plotly and ReportLab supply visualizations and PDFs. These paths do not require an API key.
+
+## Phase 6 implementation
+
+`database/engine.py` configures portable SQLAlchemy transactions and migration checks. `database/models.py` and `database/repository.py` define constraints and scoped persistence. `auth/service.py` manages identity, passwords and sessions. `services/persistence_service.py` composes authentication, domain validation, analytics and exports. `ui/account.py`, `ui/analytics_state.py` and `ui/interview_history.py` adapt them for Streamlit. Alembic revisions are reviewed source files. Historical evaluations use their stored rubric version and preserve legacy overall-only evaluations.

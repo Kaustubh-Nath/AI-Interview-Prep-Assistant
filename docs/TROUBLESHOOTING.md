@@ -77,3 +77,11 @@ Use Retry failed operation after correcting an API error. A failed evaluation re
 ## Phase 5 analytics
 
 An active session is not available in history. End a Mock Interview or finalize Practice Studio first. Unavailable scores indicate there are no valid evaluations. Check assessment coverage separately. If comparison is unavailable, inspect role, mode, category, difficulty and rubric mix. Review the export opt-in before sharing a detailed appendix.
+
+## Phase 6 — Database and local sign-in
+
+- If the schema revision is missing or outdated, confirm that the app and Alembic use the same `DATABASE_URL`, then run `python -m alembic upgrade head`.
+- For an unavailable PostgreSQL service, check connection settings and reachability. There is no SQLite fallback for an explicitly configured URL.
+- On a profile revision conflict, reload the saved profile before editing again. Recompute a saved compatibility assessment after a confirmed profile change.
+- A failed finalized-session save can retry on a rerun in the same Streamlit connection. Keep that connection open until the saved record appears in History.
+- Re-sign in after expiry. A browser refresh or lost Streamlit connection can clear temporary drafts.

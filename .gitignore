@@ -29,3 +29,12 @@ htmlcov/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Local databases and journals
+.local-data/
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite-*
+*.sqlite3-*
+*.db-*

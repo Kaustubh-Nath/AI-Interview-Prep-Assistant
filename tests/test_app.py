@@ -11,7 +11,7 @@ def open_app(monkeypatch, tmp_path):
         settings, "load_settings",
         lambda secrets: load_settings(secrets, env_file=tmp_path / ".env"),
     )
-    app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"))
+    app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=15)
     app.secrets["GROQ_API_KEY"] = "mock-app-key"
     return app.run()
 

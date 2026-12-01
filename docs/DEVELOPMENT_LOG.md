@@ -63,3 +63,9 @@ The user reported 12 of 16 Phase 4 manual checks complete. Four remain pending. 
 ## Project roadmap revision
 
 The owner approved planning for a dedicated professional frontend before deployment. The revised sequence places persistence in Phase 6, FastAPI in Phase 7, frontend development in Phase 8, integration and hardening in Phase 9, and deployment and final academic documentation in Phase 10. Phase 5 remains the authorized implementation scope. This was a documentation revision. Earlier implementation and verification records still describe their original work.
+
+## Phase 6 — Database, Authentication and Persistence
+
+Implementation began from `v2-development` tracking `origin/v2-development`, with local refs at the successfully pushed Phase 5 checkpoint `eff8226`. The owner reported that Phase 5 worked during manual verification. Individual Phase 5 checks were not separately confirmed. Phase 4 remains at 12 of 16 explicitly marked checks.
+
+Added SQLite/PostgreSQL engine configuration, an initial Alembic revision, private local authentication, owner-scoped data services, persistent history and user data controls. Streamlit remains the development interface. FastAPI and React are proposed work.

@@ -1,5 +1,6 @@
 """Validated configuration, decisions and in-memory interview records."""
 
+from datetime import datetime, timezone
 from enum import StrEnum
 from typing import Annotated, Literal
 from uuid import uuid4
@@ -71,6 +72,7 @@ class InterviewState(Record):
     config: MockConfig
     context_fingerprint: str
     topics: list[Label] = Field(min_length=1, max_length=8)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     started_at: float
     active_since: float | None
     accumulated_seconds: float = 0

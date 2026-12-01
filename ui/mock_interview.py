@@ -31,12 +31,16 @@ def preserve_mock_inputs() -> None:
 
 
 def _defaults(profile: CandidateContext | None) -> None:
+    preferences = st.session_state.get("account_preferences")
     values = {
-        "mi_role": profile.target_role if profile else "Software Engineer",
-        "mi_level": profile.experience_level if profile else "Fresher",
+        "mi_role": profile.target_role if profile else (preferences.target_role if preferences and preferences.target_role else "Software Engineer"),
+        "mi_level": profile.experience_level if profile else (preferences.experience_level if preferences else "Fresher"),
         "mi_company": (profile.target_company or "") if profile else "",
         "mi_topics": "\n".join(profile.preferred_interview_topics[:8]) if profile else "",
     }
+    if preferences:
+        values.update(mi_category=preferences.category, mi_difficulty=preferences.difficulty,
+                      mi_count=preferences.question_count, mi_mode=preferences.mode)
     previous = st.session_state.get("mi_defaults", {})
     for key, value in values.items():
         if key not in st.session_state or st.session_state[key] == previous.get(key):

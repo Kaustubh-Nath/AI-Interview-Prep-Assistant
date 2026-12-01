@@ -2,11 +2,14 @@
 
 from collections.abc import Callable
 from hashlib import sha256
+from datetime import datetime, timezone
 
 import streamlit as st
 from pydantic import ValidationError
 
 from config.settings import Settings
+from database.engine import StorageError
+from ui.account import binding
 from config.skill_catalog import SKILL_CATALOG
 from core.exceptions import InputError, InterviewError
 from core.llm_client import GroqClient
@@ -53,7 +56,7 @@ def _invalidate_match() -> None:
 
 
 def _invalidate_job() -> None:
-    for key in ("ci_job", "ci_job_digest", "ci_match"):
+    for key in ("ci_job", "ci_job_digest", "ci_match", "ci_saved_job_id", "ci_match_stale", "ci_analysis_at"):
         st.session_state.pop(key, None)
 
 
@@ -187,7 +190,20 @@ def _skill_picker(role: str) -> tuple[list[str], list[str]]:
 def _profile() -> None:
     st.subheader("Candidate profile")
     st.caption("Confirm your self-reported details before matching. A job description is optional.")
+    active = binding()
     prior = st.session_state.get("ci_profile")
+    if active:
+        if st.session_state.get("account_profile_revision") != st.session_state.get("account_observed_revision"):
+            st.warning("A newer profile is saved. Reload before applying changes to your draft.")
+        if st.button("Reload saved profile"):
+            st.session_state["account_reload_profile"] = True
+            st.rerun()
+        if prior:
+            delete_confirm = st.checkbox("Confirm deleting saved profile", key="ci_confirm_profile_delete")
+            if st.button("Delete saved profile", disabled=not delete_confirm):
+                active.call(active.store.delete_profile, st.session_state.get("account_profile_revision"))
+                st.session_state["account_reload_profile"] = True
+                st.rerun()
     role_col, level_col = st.columns(2)
     role = role_col.text_input("Target job role", key="ci_role", max_chars=240)
     level = level_col.selectbox("Experience level", EXPERIENCE_LEVELS, index=None, key="ci_level")
@@ -219,6 +235,12 @@ def _profile() -> None:
                 "skills_not_held": _lines(absent), "experience_scope": scope.strip() or None,
                 "relevant_experience_months": months, **background,
             })
+            if active and (profile != prior or st.session_state.get("account_profile_revision") != st.session_state.get("account_observed_revision")):
+                revision = active.call(active.store.save_profile, profile, st.session_state.get("account_profile_revision"))
+                st.session_state["account_profile_revision"] = revision
+                st.session_state["account_observed_revision"] = revision
+        except StorageError as error:
+            st.error(str(error))
         except ValidationError as error:
             codes = {issue["type"] for issue in error.errors(include_input=False)}
             if "conflicting_skills" in codes:
@@ -286,8 +308,38 @@ def _render_match(result: MatchResult) -> None:
         st.text(f"{item.priority.title()} · {item.topic}\n{item.reason}")
 
 
+def _saved_jobs(active) -> None:
+    with st.expander("Saved job analyses"):
+        page = st.number_input("Saved job page", min_value=1, max_value=10000, value=1)
+        rows = active.call(active.store.jobs, offset=(page - 1) * 20, limit=20)
+        if not rows:
+            st.caption("No saved jobs on this page.")
+            return
+        labels = {row["id"]: f'{row["role"] or "Job analysis"} · {row["company"] or "Company unspecified"} · '
+                             f'{row["analyzed_at"]:%Y-%m-%d %H:%M UTC}' for row in rows}
+        record_id = st.selectbox("Saved job", tuple(labels), format_func=labels.__getitem__)
+        if st.button("Load saved job analysis"):
+            record = active.call(active.store.job, record_id)
+            st.session_state.update({
+                "ci_saved_job_id": record_id, "ci_job_text": record["description"],
+                "ci_job": record["analysis"], "ci_match": record["match"], "ci_match_stale": record["stale"],
+                "ci_analysis_at": record["analyzed_at"], "ci_job_consent": False,
+                "ci_job_digest": sha256(_redacted(record["description"], 20_000).encode()).digest(),
+            })
+        confirm = st.checkbox("Confirm deleting saved job analysis", key=f"ci_job_delete_{record_id}")
+        if st.button("Delete saved job analysis", disabled=not confirm):
+            active.call(active.store.delete_job, record_id)
+            if st.session_state.get("ci_saved_job_id") == record_id:
+                _invalidate_job()
+                st.session_state.pop("ci_job_text", None)
+            st.rerun()
+
+
 def _job(settings: Callable[[], Settings]) -> None:
     st.subheader("Job analysis")
+    active = binding()
+    if active:
+        _saved_jobs(active)
     st.info(_NOTICE)
     text = st.text_area(
         "Job description", key="ci_job_text", max_chars=20_000, on_change=_invalidate_job,
@@ -301,6 +353,7 @@ def _job(settings: Callable[[], Settings]) -> None:
                 with st.spinner("Analyzing requirements…"), GroqClient(settings()) as client:
                     st.session_state["ci_job"] = analyze_job(client, safe)
                 st.session_state["ci_job_digest"] = digest
+                st.session_state["ci_analysis_at"] = datetime.now(timezone.utc)
                 _invalidate_match()
             else:
                 st.info("This job description is already analyzed.")
@@ -309,6 +362,13 @@ def _job(settings: Callable[[], Settings]) -> None:
     job = st.session_state.get("ci_job")
     if not job:
         return
+    if active and not st.session_state.get("ci_saved_job_id"):
+        st.caption("Saving stores the pasted description and analysis in your account.")
+        if st.button("Save job analysis"):
+            st.session_state["ci_saved_job_id"] = active.call(active.store.save_job, text, job, analyzed_at=st.session_state.get("ci_analysis_at"))
+            st.rerun()
+    if st.session_state.get("ci_match_stale"):
+        st.warning("Saved compatibility is stale. Recalculate using your confirmed profile.")
     for label, item in (("Title", job.title), ("Company", job.company), ("Seniority", job.seniority)):
         st.text(f"{label}: {item.label if item else 'Unknown'}")
         if item:
@@ -331,7 +391,10 @@ def _job(settings: Callable[[], Settings]) -> None:
         st.info("Save and confirm a candidate profile before matching.")
         return
     if st.button("Calculate compatibility"):
-        st.session_state["ci_match"] = match_candidate(profile, job)
+        record_id = st.session_state.get("ci_saved_job_id")
+        st.session_state["ci_match"] = (active.call(active.store.update_job_match, record_id)
+                                         if active and record_id else match_candidate(profile, job))
+        st.session_state["ci_match_stale"] = False
     if result := st.session_state.get("ci_match"):
         _render_match(result)
 
@@ -339,7 +402,8 @@ def _job(settings: Callable[[], Settings]) -> None:
 def render_candidate_intelligence(settings: Callable[[], Settings]) -> None:
     st.header("Candidate intelligence")
     st.button("Clear candidate and job session", on_click=_clear)
-    st.caption("Clearing removes this session’s data. It does not delete information previously processed by Groq.")
+    st.caption("Clearing removes temporary data. Delete saved records separately from your account." if binding()
+               else "Clearing removes this session’s data. It does not delete information previously processed by Groq.")
     profile_tab, job_tab = st.tabs(["Candidate Profile", "Job Analysis"])
     with profile_tab:
         _profile()

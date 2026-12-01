@@ -26,16 +26,19 @@ Phase 4 adds local adaptive orchestration, one-question generation, rubric evalu
 
 ## Phase 5 — Performance Analytics and Career Intelligence
 
-Phase 5 implements completed-session analytics, dimension scoring, comparisons, learning recommendations and local exports. It remains the current authorized scope. See [TESTING.md](TESTING.md) for automated results and pending manual verification.
+Phase 5 implements completed-session analytics, dimension scoring, comparisons, learning recommendations and local exports. Phase 5 was checkpointed at `eff8226`. Its manual verification was owner-reported successful without individual results.
 
-## Proposed development sequence after Phase 5
+## Phase 6 — Database, Authentication and Persistence
+
+Phase 6 adds opt-in private local accounts, SQLAlchemy and Alembic storage, user-owned history, preferences and data controls. See [DATABASE_DESIGN.md](DATABASE_DESIGN.md) and [TESTING.md](TESTING.md) for the verification boundaries.
+
+## Proposed development sequence after Phase 6
 
 | Phase | Scope |
 | --- | --- |
-| 6 | Database, Authentication and Persistence |
 | 7 | Backend REST API Development using FastAPI |
 | 8 | Professional Frontend Development using React, TypeScript, Vite, Tailwind CSS and suitable UI libraries |
 | 9 | Full-stack Integration, Security, Performance Optimization and Final Testing |
 | 10 | Production Deployment and Academic Project Documentation |
 
-Phases 6–10 are proposed future work and each requires separate authorization. Retain Streamlit for development and testing where practical. During Phases 5 and 6, keep core services reusable outside Streamlit so the future REST API can expose them without duplicating business logic.
+Phases 7–10 are proposed future work and each requires separate authorization. Retain Streamlit for development and testing where practical. During Phases 5 and 6, keep core services reusable outside Streamlit so the future REST API can expose them without duplicating business logic.

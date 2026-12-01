@@ -8,7 +8,8 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from analytics.metrics import compare_sessions, performance
-from services.analytics_history import clear_history
+from ui.account import binding
+from ui.analytics_state import clear_history
 from services.report_generator import analytics_export, performance_pdf, score_string
 
 
@@ -95,7 +96,16 @@ def _comparison(sessions, label):
 
 def render_performance_analytics() -> None:
     st.header("Performance Analytics")
-    sessions = st.session_state.get("analytics_history", {})
+    active = binding()
+    if error := st.session_state.pop("analytics_clear_error", None):
+        st.error(error)
+    if active:
+        page = st.number_input("Saved analytics page", min_value=1, max_value=10_000, value=1)
+        rows, total = active.call(active.store.interviews, offset=(page - 1) * 20)
+        st.caption(f"{total} saved interviews · 20 per page")
+        sessions = {record.id: record for record in reversed(rows)}
+    else:
+        sessions = st.session_state.get("analytics_history", {})
     if not sessions:
         st.info("Complete a Mock Interview or finalize a Practice Studio session to see analytics here.")
         return
@@ -144,12 +154,27 @@ def render_performance_analytics() -> None:
             with st.expander(f'{item["priority"]} · {item["topic"]}'):
                 for key in ("reason", "evidence", "objective", "activity", "criterion"):
                     st.text(f"{key.title()}: {item[key]}")
+        if active and report["learning_roadmap"] and st.button("Save this learning roadmap"):
+            created = active.call(active.store.save_roadmap, session.id, job_id=st.session_state.get("ci_saved_job_id"))
+            st.info("Learning roadmap saved." if created else "A roadmap is already saved. Update progress in Interview History.")
         for item in report["limitations"]:
             st.caption(item)
     with compare:
         _comparison(sessions, label)
+        if len(sessions) >= 2 and st.checkbox("Show comparable trend on this page"):
+            ordered = list(sessions.values())
+            if all(compare_sessions(ordered[0], item)["difference"] is not None for item in ordered[1:]):
+                st.plotly_chart(go.Figure(go.Scatter(
+                    x=[item.recorded_at for item in ordered],
+                    y=[performance(item)["overall_score"] for item in ordered], mode="lines+markers",
+                )).update_layout(yaxis={"range": [0, 10], "title": "Score / 10"}), width="stretch")
+            else:
+                st.caption("A trend requires comparable sessions with sufficient assessments on this page.")
     with export:
-        include = st.checkbox("Include submitted answers and detailed feedback in exports", key=f"an_include_answers_{session.id}")
+        preferences = st.session_state.get("account_preferences")
+        include = False
+        if not preferences or preferences.report_privacy != "Summary only":
+            include = st.checkbox("Include submitted answers and detailed feedback in exports", key=f"an_include_answers_{session.id}")
         if include:
             st.warning("The appendix may contain private information. Review the download before sharing.")
         export_report = analytics_export(session, profile, job, include_answers=True) if include else report
