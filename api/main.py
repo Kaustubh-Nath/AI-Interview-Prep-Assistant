@@ -124,6 +124,7 @@ def create_app(settings=None, db_url=None, *, client_factory=client, identity_tr
                 or not db_url.query.get("sslrootcert") or db_url.port == 6543
                 or not db_url.query.get("app_schema")):
             raise ValueError("Production requires verified PostgreSQL TLS and a private application schema.")
+        load_settings()
 
     @asynccontextmanager
     async def lifespan(app):

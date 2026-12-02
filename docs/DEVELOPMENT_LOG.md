@@ -152,3 +152,7 @@ Prepared the migration and private schema checks, controlled Render/Vercel confi
 ## 2026-12-02 ? Live PostgreSQL verification
 
 Verified Supabase PostgreSQL through the session pooler with the configured CA. The initial test checked the pooler-to-database connection through `pg_stat_ssl`. Updated the assertion to read libpq's TLS status on the application connection and retained full certificate and hostname verification. The focused test passed in 15.95 seconds with one existing AnyIO deprecation warning. It exercised migration, schema drift, owner isolation, persistence, rollback, constraints and account deletion, then dropped only the generated test schema. Added `certificates/` to Git exclusions for local trust material.
+
+## 2026-12-02 - Phase 9-10 execution
+
+Validated managed-auth configuration and confirmed live provider email/confirmation settings plus admin credential acceptance. Retested the isolated PostgreSQL schema over verified TLS. Added a startup validation for missing Groq credentials, preserving the centralized client, and verified the failure with synthetic settings. Recorded the staged deployment commands and dashboard dependencies. No hosted backend or frontend was available for verification.

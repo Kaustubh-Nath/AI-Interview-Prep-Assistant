@@ -121,3 +121,8 @@ Phase 2 verification passed 99 automated tests. The original 55 Phase 1 tests al
 - Added Supabase Auth, encrypted provider-session storage, verified owner mapping and email lifecycle screens.
 - Added private PostgreSQL schema configuration, managed startup checks, and controlled release templates for Render and Vercel.
 - Added a focused provider-mock lifecycle regression and the academic report handoff.
+
+## V2.0 Phase 9-10 staging preparation - 2026-12-02
+
+- Enforced Groq configuration validation on production startup and added a regression for a missing key.
+- Recorded live Supabase configuration and disposable PostgreSQL TLS checks, local regression results and the staged Render/Vercel setup.

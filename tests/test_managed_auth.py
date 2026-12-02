@@ -7,12 +7,34 @@ from uuid import uuid4
 from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
 import httpx
+import pytest
 from sqlalchemy import select, update
 
 from api.main import create_app
 from api.security import ApiSettings
+from core.exceptions import ConfigurationError
 from database.models import AuthSession, User, utc_now
 from test_phase6_storage import PASSWORD, database
+
+
+def test_production_startup_rejects_missing_groq_key(monkeypatch):
+    origin = "https://interview.example.test"
+    for key, value in {
+        "APP_ENV": "production",
+        "APP_AUTH_MODE": "supabase",
+        "API_SECURE_COOKIE": "true",
+        "API_ALLOWED_ORIGINS": origin,
+        "APP_PUBLIC_ORIGIN": origin,
+        "SUPABASE_URL": "https://project.supabase.co",
+        "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_synthetic",
+        "SUPABASE_SECRET_KEY": "sb_secret_synthetic",
+        "APP_SESSION_ENCRYPTION_KEY": Fernet.generate_key().decode(),
+        "DATABASE_URL": "postgresql://db.example.test/app?sslmode=verify-full&sslrootcert=ca.crt&app_schema=interviewai",
+        "GROQ_API_KEY": "",
+    }.items():
+        monkeypatch.setenv(key, value)
+    with pytest.raises(ConfigurationError, match="GROQ_API_KEY"):
+        create_app()
 
 
 def test_managed_identity_lifecycle(database, monkeypatch):

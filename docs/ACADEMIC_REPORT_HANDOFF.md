@@ -38,3 +38,7 @@ The [Phase 8 screenshots](phase8-screens/) include the local desktop and mobile 
 ## Live PostgreSQL evidence (2026-12-02)
 
 The disposable Supabase runtime verification passed over certificate- and hostname-verified TLS. Alembic migration and drift, scoped persistence, account isolation, transaction and constraint behavior, and deletion cascades were tested in a disposable schema that was removed after the run. Use this result as PostgreSQL runtime evidence. Public deployment and production HTTPS remain separate verification items. [Test record](TESTING.md) ? [Release gates](PRODUCTION_READINESS.md)
+
+## 2026-12-02 - Phase 9-10 evidence update
+
+Use the live Supabase configuration probe and isolated PostgreSQL test as separate evidence. The managed-auth lifecycle remains provider-mocked in application regression tests. The staged Render/Vercel topology, hosted database, live account lifecycle and public release remain pending. See TESTING and PRODUCTION_READINESS for measured counts and deployment dependencies.

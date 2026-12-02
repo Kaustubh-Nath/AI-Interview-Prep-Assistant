@@ -175,3 +175,9 @@ For a manual check, complete a synthetic Mock Interview or finalize Practice wit
 ## Live Supabase PostgreSQL regression (2026-12-02)
 
 `.\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider --tb=short tests/test_phase9_postgresql.py` returned **1 passed, 1 existing AnyIO deprecation warning in 15.95 seconds**. It used an isolated disposable schema and a live Supabase session-pooler connection with `sslmode=verify-full` and the downloaded CA. It exercised migrations and drift, private schema grants, persistence, owner isolation, constraints and rollback, pool checkout release, and account deletion cascades. The generated schema was dropped. The full suite was outside this focused rerun.
+
+## Phase 9-10 local release checks - 2026-12-02
+
+The backend run passed 233 tests with the PostgreSQL test selected separately. After the production startup change, 20 API/managed-auth tests and one new missing-Groq-key regression passed. The live disposable PostgreSQL test passed (1), including TLS, migration drift, grants, isolation, rollback, persistence and deletion. Use a process-scoped `APP_AUTH_MODE=local` and `APP_ENV=development` for regression collection when the root dotenv selects managed auth without a staging HTTPS origin. The initial collection failed with two configuration errors before these overrides. The initial frontend commands required restoring dependencies via `npm ci`.
+
+Frontend tests passed (11), alongside TypeScript, ESLint, and the production build with `VITE_API_BASE_URL=/api/v1`. The bundle pattern check found no loopback API or privileged key patterns. `pip check` passed. The PyPI advisory query reported zero records across 73 installed distributions and npm reported zero advisories for both full and runtime dependency sets. Hosted release-image checks remain pending.
