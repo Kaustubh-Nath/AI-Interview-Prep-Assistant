@@ -99,3 +99,7 @@ An active session is not available in history. End a Mock Interview or finalize 
 - Keep `127.0.0.1` consistent for the Vite and FastAPI hostnames. If a browser mutation returns 403, check the API origin allowlist, Vite port and CSRF header.
 - For failed or timed-out interview operations, restore the current session before using retry. A failed initial creation can be recovered with its original operation identifier while the setup is open.
 - Restart the Vite server after changing frontend environment variables.
+
+## Supabase certificate verification
+
+The supplied session-pooler hostname resolved and accepted a TLS handshake, but standard Windows and certifi trust checks rejected the chain. Download the project CA from the Supabase Dashboard and use `PHASE9_POSTGRES_SSLROOTCERT` with the existing test URL. Keep hostname validation enabled and use the correct direct or session-pooler hostname. [Supabase TLS guidance](https://supabase.com/docs/guides/platform/ssl-enforcement)

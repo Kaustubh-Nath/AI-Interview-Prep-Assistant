@@ -76,3 +76,7 @@ Use a host-only HttpOnly session cookie and explicit origin/header checks for br
 ## Phase 8 — Adapt the supplied design to available operations
 
 Keep the Stitch colors, typography, editorial layouts and visual asset. Use local theme preference and accessible buttons and dialogs. Replace unavailable controls and unsupported claims with direct navigation to real workflows. Keep owned drafts and reports on the backend and use a typed client for credentials, CSRF and revision-based requests.
+
+## Final sprint provider decision
+
+The owner approved Supabase Auth, Supabase PostgreSQL, Render and Vercel. Preserve the internal owner ID and bind it to the verified Supabase subject. Avoid automatic email-based linking between legacy and managed accounts. Defer public release until certificate trust, email and recovery flows, HTTPS proxy trust and owner visual acceptance are verified.

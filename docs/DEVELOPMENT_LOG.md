@@ -142,3 +142,9 @@ The API now fails closed in production pending managed identity, confines insecu
 One-off local browser-proxied reads on synthetic data took 6 ms for profile, 7 ms for preferences, 23 ms for history and 11 ms for analytics summary. These samples are not load measurements. Vite still reports 99.25 kB gzip initial JavaScript and 130.60 kB gzip for the deferred charts. No new performance improvement is claimed.
 
 Managed identity provider selection, PostgreSQL runtime, HTTPS staging and owner visual acceptance remain pending. The original Stitch export is preserved. Production instructions, rollback and risk levels are recorded in [production readiness](PRODUCTION_READINESS.md).
+
+## Final sprint ? Managed auth and release preparation
+
+Added the Supabase provider adapter, opaque Secure cookie lifecycle, encrypted refresh credentials, managed-subject mapping and email confirmation and reset flows. The owner-scoped API remains authoritative. The disposable Supabase session pooler responded to the TLS probe, but standard trust stores rejected its CA chain. No credentials were sent on a weakened connection and no remote migrations were run.
+
+Prepared the migration and private schema checks, controlled Render/Vercel configuration, owner setup steps, and the academic handoff. The first consolidated regression uncovered a test cookie with the wrong domain/path. Corrected that test fixture and ran the final regression after the targeted cryptography advisory fix. See [testing](TESTING.md) and [production readiness](PRODUCTION_READINESS.md).

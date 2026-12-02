@@ -174,3 +174,7 @@ Open `http://127.0.0.1:5173`. Use the same hostname for development URLs. Vite p
 ## Phase 9 release preparation
 
 See the [production readiness guide](docs/PRODUCTION_READINESS.md) for the rebuilt Windows environment, local startup, disposable PostgreSQL verification and release gates.
+
+## Final sprint handoff
+
+See the [deployment checklist](docs/PRODUCTION_READINESS.md) and [academic report handoff](docs/ACADEMIC_REPORT_HANDOFF.md). Public deployment remains pending owner approval and staging verification.

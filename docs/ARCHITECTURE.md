@@ -284,3 +284,22 @@ React Router provides shared public and authenticated navigation. Feature pages 
 ## Phase 9 release boundary
 
 Production is proposed as a same-origin browser-to-API proxy. Managed identity will resolve to internal owners after provider approval. Until then, the FastAPI production mode rejects startup and the existing Argon2id login is for local development. Private API responses have a restrictive CSP and no-store behavior. See [production readiness](PRODUCTION_READINESS.md).
+
+## Final sprint managed identity
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant A as FastAPI
+    participant S as Supabase Auth
+    participant D as Application database
+    B->>A: Same-origin login with CSRF header
+    A->>S: Password exchange and authenticated User check
+    S-->>A: Verified user and provider credentials
+    A->>D: Resolve stable owner and store encrypted provider session
+    A-->>B: Opaque Secure HttpOnly application cookie
+    B->>A: Owner-scoped interview and history requests
+    A->>D: Verify the opaque session and authorize the owner
+```
+
+Production startup checks managed auth, verified PostgreSQL TLS, private schema access and migration state. Supabase email and HTTPS behavior are pending live staging checks. [Deployment handoff](PRODUCTION_READINESS.md)

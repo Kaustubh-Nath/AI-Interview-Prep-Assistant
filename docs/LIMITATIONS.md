@@ -53,3 +53,7 @@ The HTTP account provider is private-development only. Production OIDC, TLS, dep
 ## Phase 8 frontend limitations
 
 The application uses development local identity. Managed production identity, HTTPS, deployment validation and live PostgreSQL testing remain release prerequisites. Live Groq browser workflows were not verified in Phase 8. Scheduling, voice telemetry, resume tooling and a standalone curated question bank shown in draft mockups are outside the available API. The browser restores committed drafts and prompts before leaving an unsaved editor through workspace links.
+
+## Managed rollout limits
+
+Managed provider behavior, SMTP delivery and multi-session revocation on the hosted project still need live integration checks. PostgreSQL migration, concurrency and failure recovery are blocked until the project's CA is available. Account deletion crosses the provider and application database transaction boundaries and may require operator reconciliation after a partial outage. No public deployment, capacity, or full accessibility claim is made.

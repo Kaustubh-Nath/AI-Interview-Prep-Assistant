@@ -106,3 +106,7 @@ Errors use `{"error":{"code":"conflict","message":"Reload the current revision."
 ## Phase 8 client contract addition
 
 Each public active turn includes a zero-based position in the full question list. The client uses it to select the current turn when the server omits unvisited questions. Active Simulation feedback fields remain excluded.
+
+## Managed identity operations
+
+The local API retains the previous account operations and adds `GET /auth/mode`, `POST /auth/recover`, `POST /auth/verify` and `POST /auth/refresh` under `/api/v1`. Recovery takes an email. Verification takes a one-time hash, `email` or `recovery` kind, and a new password for recovery. Refresh uses the opaque cookie and the existing CSRF header. Frontend GET requests can retry once after successful refresh. Writes do not automatically repeat. Production suppresses interactive API documentation and rejects private HTTP requests. See [production readiness](PRODUCTION_READINESS.md).

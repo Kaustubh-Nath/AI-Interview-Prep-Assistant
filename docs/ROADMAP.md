@@ -47,3 +47,5 @@ Local integration, development environment repair, security and release preparat
 ## Phase 10 ? Production deployment and academic documentation
 
 Proposed future work. Start after the release gates and separate owner authorization. Retain Streamlit for development and testing where practical.
+
+The final sprint implements the managed provider and prepares release configuration. Staging credentials, trusted PostgreSQL CA, HTTPS verification and owner sign-off remain outstanding.

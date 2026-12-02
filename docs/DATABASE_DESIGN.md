@@ -84,3 +84,7 @@ The database is authoritative for saved records. The app keeps active workflows,
 ## Phase 7 active interviews
 
 The `phase7_0001` migration adds `active_interviews`. A user owns zero or more active interviews. The owner foreign key cascades on account deletion. The primary key identifies an interview, which uses a stable ID for subsequent archival. The indexed expiration timestamp determines active availability. An integer revision, operation token and expiring lease guard concurrent edits. A versioned JSON document stores active workflow fields that differ between Practice and Mock, and finalized records reuse the normalized Phase 6 tables. Deleting finalized history also removes its active copy when present.
+
+## Managed identity migration
+
+`phase9_0001` adds a nullable unique managed subject to `users` and an encrypted provider-session field to `auth_sessions`. The SQLite migration uses additive column and index operations to avoid rebuilding the owner table and disturbing cascades. PostgreSQL configuration can place application tables in a private `interviewai` schema. Supabase-managed Auth tables are outside Alembic's scope. The live integration fixture creates and removes only its generated application schema after TLS verification.

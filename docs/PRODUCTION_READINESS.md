@@ -82,3 +82,39 @@ Before release, take a PostgreSQL backup and verify a restore in a disposable da
 The initial Python version scan reported 107 advisory records across GitPython, certifi, Pillow, pip and urllib3. Records can describe the same issue under multiple IDs. The manifest sets the published fixed-version floors in `security-constraints.txt`. Streamlit 1.67.0 is the first tested minor release that permits Pillow 13. The pip fix applies to the development or build tool rather than the application dependency graph. The rescan found zero published records for the 72 installed Python packages. npm reported zero lockfile advisories for both the production and full dependency sets. These are point-in-time results.
 
 Use the release checklist above with synthetic accounts. Obtain owner approval for providers and secrets configuration before tackling external setup. Never paste credentials into the report or commit them.
+
+## Final sprint handoff
+
+Supabase Auth is the approved managed provider and is implemented behind FastAPI. Its production startup checks require a working Supabase project and verified PostgreSQL TLS. The project credentials, dashboard email configuration, and public URLs were unavailable for live verification. The earlier local checks and rollout guidance above remain historical evidence; use the settings in this section for the managed build.
+
+### Supabase setup checklist
+
+1. In the disposable project, open **Database Settings → SSL Configuration → Download Certificate**. Store it under the ignored `.certs/` directory or outside the repository. Set `PHASE9_POSTGRES_SSLROOTCERT` to its local path or add a properly encoded `sslrootcert` parameter to the existing `PHASE9_POSTGRES_TEST_URL`. Keep the session-pooler URL on port 5432 or use a direct connection. The pooler was reachable, but both the Windows and certifi trust stores rejected its certificate chain. No migrations or writes were sent.
+2. Before a test run, ensure the project is disposable and the database role can create a schema. Run `..venvScriptspython.exe -m pytest -q tests/test_phase9_postgresql.py`. The test uses `sslmode=verify-full`, creates a uniquely named private test schema, and removes only that schema at the end. Supabase-managed schemas and SQLite are outside the test scope.
+3. Decide on a separate approved production database. Create the private `interviewai` schema as the application database role. Keep it out of the exposed-schema list. Disable the Supabase Data API for an application-only project, or verify the schema remains unexposed and inaccessible to Data API roles. Startup rejects `USAGE` or `CREATE` grants to `anon`, `authenticated`, or `service_role`. [Supabase Data API security](https://supabase.com/docs/guides/api/securing-your-api)
+4. Enable email/password and **Confirm email** in Supabase Auth. Set **Site URL** to the exact approved Vercel HTTPS origin and authorize only the corresponding verification URL. Configure permitted SMTP delivery for staging. Use these links in the confirmation and recovery templates, respectively. The fragment keeps the OTP hash out of proxy URLs and the frontend waits for an explicit submission. [Supabase email templates](https://supabase.com/docs/guides/auth/auth-email-templates)
+
+   ```text
+   {{ .SiteURL }}/verify#token_hash={{ .TokenHash }}&type=email
+   {{ .SiteURL }}/verify#token_hash={{ .TokenHash }}&type=recovery
+   ```
+
+5. Configure the backend-only `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` (or legacy `SUPABASE_SERVICE_ROLE_KEY`). Generate a Fernet key in a trusted terminal with `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"` and save the output directly into `APP_SESSION_ENCRYPTION_KEY` in the secret store. Never paste it into chat, frontend config, or source. Key rotation requires a session invalidation plan.
+
+### Render and Vercel dashboard fields
+
+| Surface | Field or command |
+| --- | --- |
+| Render | GitHub repository, branch `v2-development` for staging, root at repository root, free Python web service, `render.yaml` as the configuration reference, health path `/ready`. |
+| Render runtime | Set `PYTHON_VERSION` to the approved patched Python 3.12 release available at the host. Build with `python -m pip install -r requirements.txt`. Start with the Uvicorn command in `render.yaml`. |
+| Render secrets | Set the Supabase Auth variables above, Groq credentials, the secret-file path for the Supabase CA, and the verified `DATABASE_URL`. Include `app_schema=interviewai&sslmode=verify-full&sslrootcert=<encoded secret-file path>`. Use the direct or session-pooler connection. |
+| Proxy trust | Set `FORWARDED_ALLOW_IPS` to the approved ingress addresses or CIDRs you verify for the actual service. Untrusted forwarded headers must not supply the request scheme. The application protects private production routes with HTTPS enforcement and Secure cookies. |
+| Release migration | From a controlled shell with the approved production database URL and CA, run `python -m alembic upgrade head` then `python -m alembic check`. Run this once per release before starting the new application instances. No migrations are run by app startup. |
+| Vercel | Import from GitHub, root `frontend`, Vite preset, Node 22.12+ compatible runtime, install `npm ci`, build `npm run build`, output `dist`. Keep `VITE_API_BASE_URL=/api/v1`. |
+| Vercel routing | Copy `frontend/vercel.example.json` to `frontend/vercel.json` only when the approved Render HTTPS host exists. Replace the placeholder with that origin. Keep the API rewrite before the SPA fallback and keep no-store on proxy responses. Verify HSTS, CSP and cookies on the real staging hostname. |
+
+The managed database migration is `phase9_0001`. It adds a unique provider subject and an encrypted provider session field. Supabase's authenticated User endpoint verifies access tokens server-side before this service checks issuer, audience, expiry, role, subject and verified email. The browser receives an opaque HttpOnly cookie. The server refreshes provider credentials under a row lock and limits the application session to eight hours. Local Argon2id owners remain separate and are not automatically linked by email. Account deletion reauthenticates, removes the provider identity, then cascades application data. A database commit failure after successful provider deletion requires administrator reconciliation. Provider session revocation can take until the app's current access-token expiry to affect an already-issued local cookie.
+
+No public staging or production endpoint was available for this sprint. Do not treat local HTTPS test doubles, production configuration files, or screenshot evidence as deployment verification.
+
+Treat the included Render free configuration as staging. The free service can idle after 15 minutes and resume on the next request. Its filesystem is ephemeral and instance hours and bandwidth are limited. Cap connector usage according to the chosen database and instance count, observe cold starts and provider rate limits in staging, and keep infrastructure changes subject to owner approval. [Render free service limits](https://render.com/docs/free)

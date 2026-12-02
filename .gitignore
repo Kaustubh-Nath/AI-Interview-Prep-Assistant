@@ -42,3 +42,6 @@ Thumbs.db
 
 # Keep the original design export local during visual acceptance.
 /stitch-export/
+
+# Local database trust material
+/.certs/

@@ -115,3 +115,9 @@ Phase 2 verification passed 99 automated tests. The original 55 Phase 1 tests al
 - Verified a replacement Windows Python environment and local browser integration with synthetic accounts.
 - Added API response security headers, loopback-only insecure-cookie configuration, and a production startup guard pending managed identity.
 - Applied targeted dependency security fixes and prepared an opt-in disposable PostgreSQL test and release guide.
+
+## Final sprint ? Managed identity and release preparation
+
+- Added Supabase Auth, encrypted provider-session storage, verified owner mapping and email lifecycle screens.
+- Added private PostgreSQL schema configuration, managed startup checks, and controlled release templates for Render and Vercel.
+- Added a focused provider-mock lifecycle regression and the academic report handoff.
