@@ -148,3 +148,7 @@ Managed identity provider selection, PostgreSQL runtime, HTTPS staging and owner
 Added the Supabase provider adapter, opaque Secure cookie lifecycle, encrypted refresh credentials, managed-subject mapping and email confirmation and reset flows. The owner-scoped API remains authoritative. The disposable Supabase session pooler responded to the TLS probe, but standard trust stores rejected its CA chain. No credentials were sent on a weakened connection and no remote migrations were run.
 
 Prepared the migration and private schema checks, controlled Render/Vercel configuration, owner setup steps, and the academic handoff. The first consolidated regression uncovered a test cookie with the wrong domain/path. Corrected that test fixture and ran the final regression after the targeted cryptography advisory fix. See [testing](TESTING.md) and [production readiness](PRODUCTION_READINESS.md).
+
+## 2026-12-02 ? Live PostgreSQL verification
+
+Verified Supabase PostgreSQL through the session pooler with the configured CA. The initial test checked the pooler-to-database connection through `pg_stat_ssl`. Updated the assertion to read libpq's TLS status on the application connection and retained full certificate and hostname verification. The focused test passed in 15.95 seconds with one existing AnyIO deprecation warning. It exercised migration, schema drift, owner isolation, persistence, rollback, constraints and account deletion, then dropped only the generated test schema. Added `certificates/` to Git exclusions for local trust material.

@@ -34,7 +34,8 @@ def test_postgresql_runtime(monkeypatch):
     try:
         try:
             with admin.engine.begin() as connection:
-                assert connection.scalar(text("SELECT ssl FROM pg_stat_ssl WHERE pid=pg_backend_pid()"))
+                # The pooler can use a separate connection to the database.
+                assert connection.connection.driver_connection.pgconn.ssl_in_use
                 connection.execute(text(f'CREATE SCHEMA "{schema}"'))
             created = True
         except Exception:

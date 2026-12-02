@@ -34,3 +34,7 @@ Use this index to assemble the report from the existing evidence. Local browser 
 ## Screenshot evidence
 
 The [Phase 8 screenshots](phase8-screens/) include the local desktop and mobile landing page and a dark dashboard. Additional local synthetic fixture screenshots, when present, are catalogued under [final sprint evidence](sprint-screens/). Retain the original Stitch export until the owner accepts the visuals. Production screenshots require a verified public HTTPS deployment.
+
+## Live PostgreSQL evidence (2026-12-02)
+
+The disposable Supabase runtime verification passed over certificate- and hostname-verified TLS. Alembic migration and drift, scoped persistence, account isolation, transaction and constraint behavior, and deletion cascades were tested in a disposable schema that was removed after the run. Use this result as PostgreSQL runtime evidence. Public deployment and production HTTPS remain separate verification items. [Test record](TESTING.md) ? [Release gates](PRODUCTION_READINESS.md)

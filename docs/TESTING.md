@@ -171,3 +171,7 @@ For a manual check, complete a synthetic Mock Interview or finalize Practice wit
 - Chromium through the actual Vite proxy and FastAPI captured 12 representative local screens using disposable SQLite and mocked inference. Active Simulation omitted feedback in the browser. The prior live Groq verification remains the live inference evidence. See [screenshots](sprint-screens/README.md).
 - The dependency audit found seven advisory records on the initial cryptography release. The fixed version was installed and constrained. The final Python scan reported zero records for 73 packages and npm reported zero advisories. These are point-in-time results.
 - The initial JavaScript bundle measured 99.37 kB gzip, and the deferred charts measured 130.60 kB gzip. No new runtime speedup, hosted capacity, live Supabase Auth, PostgreSQL writes or production HTTPS were verified.
+
+## Live Supabase PostgreSQL regression (2026-12-02)
+
+`.\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider --tb=short tests/test_phase9_postgresql.py` returned **1 passed, 1 existing AnyIO deprecation warning in 15.95 seconds**. It used an isolated disposable schema and a live Supabase session-pooler connection with `sslmode=verify-full` and the downloaded CA. It exercised migrations and drift, private schema grants, persistence, owner isolation, constraints and rollback, pool checkout release, and account deletion cascades. The generated schema was dropped. The full suite was outside this focused rerun.
