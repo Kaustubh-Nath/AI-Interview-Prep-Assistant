@@ -46,3 +46,5 @@ Thumbs.db
 # Local database trust material
 /.certs/
 /certificates/
+
+academic-report/
