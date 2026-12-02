@@ -22,6 +22,9 @@ import { ActionLink, Brand, Card, ErrorNotice, Loading, useData } from "./ui";
 const Auth = lazy(() =>
   import("./auth").then((module) => ({ default: module.Auth })),
 );
+const ManagedEmail = lazy(() =>
+  import("./auth").then((module) => ({ default: module.ManagedEmail })),
+);
 const Dashboard = lazy(() =>
   import("./dashboard").then((module) => ({
     default: module.Dashboard,
@@ -289,6 +292,8 @@ export function App() {
         <Route index element={<Landing />} />
         <Route path="login" element={<Auth key="login" />} />
         <Route path="register" element={<Auth key="register" registering />} />
+        <Route path="recover" element={<ManagedEmail key="recover" />} />
+        <Route path="verify" element={<ManagedEmail key="verify" verify />} />
       </Route>
       <Route element={<Protected />}>
         <Route

@@ -1,15 +1,15 @@
-﻿"""Opt-in verification using a fresh, disposable PostgreSQL database."""
+"""Opt-in verification using a fresh, disposable PostgreSQL database."""
 
 from pathlib import Path
-import os
+from uuid import uuid4
 
 from alembic import command
 from alembic.config import Config
 import pytest
-from sqlalchemy import inspect, select
+from sqlalchemy import select, text
 
 from auth.service import LocalAuthentication
-from database.engine import Conflict, Database, NotFound, database_url
+from database.engine import Conflict, Database, NotFound, configured_values, database_url
 from database.models import Interview, User
 from services.persistence_service import Persistence
 from test_analytics import row, session
@@ -17,22 +17,35 @@ from test_phase6_storage import PASSWORD, posting, profile
 
 
 def test_postgresql_runtime(monkeypatch):
-    raw = os.environ.get("PHASE9_POSTGRES_TEST_URL")
+    raw = configured_values().get("PHASE9_POSTGRES_TEST_URL")
     if not raw:
-        pytest.skip("Set PHASE9_POSTGRES_TEST_URL to a fresh disposable PostgreSQL database.")
+        pytest.skip("Set PHASE9_POSTGRES_TEST_URL to a disposable PostgreSQL project.")
     url = database_url(raw)
-    if url.get_backend_name() != "postgresql" or not (url.database or "").startswith("interviewai_test_"):
-        pytest.fail("The PostgreSQL test database name must start with interviewai_test_.")
-    database = Database(url)
+    if url.get_backend_name() != "postgresql" or url.port == 6543:
+        pytest.fail("Use a direct or session-pooler PostgreSQL connection.")
+    ca = url.query.get("sslrootcert") or configured_values().get("PHASE9_POSTGRES_SSLROOTCERT")
+    if not ca:
+        pytest.skip("Download the project's trusted CA and set PHASE9_POSTGRES_SSLROOTCERT before live PostgreSQL verification.")
+    url = url.difference_update_query(["app_schema"]).update_query_dict({"sslmode": "verify-full", "sslrootcert": ca})
+    schema = "interviewai_test_" + uuid4().hex
+    admin = Database(url)
+    created = False
+    database = Database(url.update_query_dict({"app_schema": schema}))
     try:
-        with database.engine.connect() as connection:
-            if inspect(connection).get_table_names():
-                pytest.fail("Use an empty PostgreSQL test database.")
-        monkeypatch.setenv("DATABASE_URL", raw)
+        try:
+            with admin.engine.begin() as connection:
+                assert connection.scalar(text("SELECT ssl FROM pg_stat_ssl WHERE pid=pg_backend_pid()"))
+                connection.execute(text(f'CREATE SCHEMA "{schema}"'))
+            created = True
+        except Exception:
+            pytest.fail("Verified PostgreSQL connection or isolated schema creation failed.", pytrace=False)
+        isolated = url.update_query_dict({"app_schema": schema})
+        monkeypatch.setenv("DATABASE_URL", isolated.render_as_string(hide_password=False))
         config = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
         command.upgrade(config, "head")
         command.check(config)
         database.check_schema()
+        database.check_private_schema()
 
         auth = LocalAuthentication(database)
         store = Persistence(auth)
@@ -74,3 +87,9 @@ def test_postgresql_runtime(monkeypatch):
         assert auth.identity(second).email == "two@example.test"
     finally:
         database.engine.dispose()
+        try:
+            if created:
+                with admin.engine.begin() as connection:
+                    connection.execute(text(f'DROP SCHEMA "{schema}" CASCADE'))
+        finally:
+            admin.engine.dispose()

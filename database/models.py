@@ -54,12 +54,14 @@ class User(Identifier, Timestamped, Base):
     __tablename__ = "users"
     email: Mapped[str] = mapped_column(String(254), unique=True)
     password_hash: Mapped[str] = mapped_column(String(255))
+    managed_subject: Mapped[str | None] = mapped_column(String(36), unique=True, index=True)
 
 
 class AuthSession(Timestamped, Owned, Base):
     __tablename__ = "auth_sessions"
     token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
     expires_at: Mapped[datetime] = mapped_column(UTCDateTime(), index=True)
+    provider_session: Mapped[str | None] = mapped_column(Text)
 
 
 class AttemptBucket(Base):

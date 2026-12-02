@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { api, clearActiveSessionLinks, type Identity } from "./api";
-import { Brand, Button, Card, ErrorNotice, Field } from "./ui";
+import { Brand, Button, Card, ErrorNotice, Field, useData } from "./ui";
 
 const credentials = z.object({
   email: z.email(),
@@ -21,6 +21,8 @@ export function Auth({ registering = false }: { registering?: boolean }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [created, setCreated] = useState(false);
+  const mode = useData<{ mode: string }>("/auth/mode");
+  const managed = mode.data?.mode === "supabase";
   const submit = useMutation({
     mutationFn: async (body: { email: string; password: string }) => {
       if (registering) {
@@ -52,6 +54,9 @@ export function Auth({ registering = false }: { registering?: boolean }) {
           {created ? (
             <div role="status" className="inset">
               Registration request accepted.{" "}
+              {managed && (
+                <span>Check your email for a verification link. </span>
+              )}
               <Link className="text-link" to="/login">
                 Sign in to continue.
               </Link>
@@ -104,6 +109,11 @@ export function Auth({ registering = false }: { registering?: boolean }) {
               </Button>
             </form>
           )}
+          {!registering && managed && (
+            <Link className="text-link" to="/recover">
+              Reset password
+            </Link>
+          )}
           <p className="muted">
             {registering ? "Already registered?" : "New to InterviewAI?"}{" "}
             <Link
@@ -113,6 +123,99 @@ export function Auth({ registering = false }: { registering?: boolean }) {
               {registering ? "Sign in" : "Create an account"}
             </Link>
           </p>
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+export function ManagedEmail({ verify = false }: { verify?: boolean }) {
+  const location = useLocation();
+  const [link] = useState(() => new URLSearchParams(location.hash.slice(1)));
+  const token = link.get("token_hash") || "";
+  const kind = link.get("type") === "recovery" ? "recovery" : "email";
+  const [value, setValue] = useState("");
+  useEffect(() => {
+    if (verify && location.hash) {
+      window.history.replaceState(window.history.state, "", location.pathname);
+    }
+  }, [verify, location.hash, location.pathname]);
+
+  const submit = useMutation({
+    mutationFn: () =>
+      verify
+        ? api("/auth/verify", "POST", {
+            token_hash: token,
+            kind,
+            password: kind === "recovery" ? value : null,
+          })
+        : api("/auth/recover", "POST", { email: value }),
+  });
+
+  return (
+    <div className="auth">
+      <Card>
+        <div className="stack">
+          <Brand />
+          <h1>
+            {verify && kind === "email" ? "Verify email" : "Reset password"}
+          </h1>
+          {submit.isSuccess ? (
+            <p role="status">
+              {verify
+                ? "Request completed."
+                : "If the address is registered, check your email."}
+            </p>
+          ) : verify && !token ? (
+            <p role="alert">
+              Open the verification or recovery link from your email.
+            </p>
+          ) : (
+            <form
+              className="stack"
+              onSubmit={(event) => {
+                event.preventDefault();
+                submit.mutate();
+              }}
+            >
+              {!verify && (
+                <Field label="Email address">
+                  <input
+                    type="email"
+                    required
+                    autoComplete="email"
+                    maxLength={254}
+                    value={value}
+                    onChange={(event) => setValue(event.target.value)}
+                  />
+                </Field>
+              )}
+              {verify && kind === "recovery" && (
+                <Field label="New password">
+                  <input
+                    type="password"
+                    required
+                    autoComplete="new-password"
+                    minLength={12}
+                    maxLength={512}
+                    value={value}
+                    onChange={(event) => setValue(event.target.value)}
+                  />
+                </Field>
+              )}
+              <ErrorNotice error={submit.error} />
+              <Button disabled={submit.isPending} type="submit">
+                {verify
+                  ? kind === "email"
+                    ? "Verify email"
+                    : "Change password"
+                  : "Send reset link"}
+              </Button>
+            </form>
+          )}
+          <Link className="text-link" to="/login">
+            Sign in
+          </Link>
         </div>
       </Card>
     </div>

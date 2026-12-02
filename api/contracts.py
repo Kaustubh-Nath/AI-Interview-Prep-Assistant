@@ -212,3 +212,13 @@ class ReportView(BaseModel):
     questions: list[dict]
     limitations: list[str]
     includes_answers: bool
+
+
+class RecoveryRequest(Body):
+    email: str = Field(min_length=3, max_length=254)
+
+
+class VerificationRequest(Body):
+    token_hash: str = Field(min_length=12, max_length=512, repr=False)
+    kind: Literal["email", "recovery"]
+    password: str | None = Field(default=None, min_length=12, max_length=512, repr=False)

@@ -24,14 +24,14 @@ class ApiSettings:
     origins: tuple[str, ...] = ("http://localhost:5173", "http://127.0.0.1:5173", "http://127.0.0.1:8000", "http://localhost:8000")
     secure_cookie: bool = True
     local_auth: bool = False
+    managed_auth: bool = False
+    production: bool = False
 
     @classmethod
     def from_values(cls, values):
         environment = values.get("APP_ENV", "development")
         if environment not in {"development", "production"}:
             raise ValueError("APP_ENV must be development or production.")
-        if environment == "production":
-            raise ValueError("Production startup requires a configured and verified managed identity provider.")
         cookie = values.get("API_SECURE_COOKIE", "true")
         if cookie not in {"true", "false"}:
             raise ValueError("API_SECURE_COOKIE must be true or false.")
@@ -46,12 +46,18 @@ class ApiSettings:
                 raise ValueError("API_ALLOWED_ORIGINS must contain exact HTTP origins.")
         if cookie == "false" and (not origins or any(urlsplit(origin).hostname not in LOOPBACK for origin in origins)):
             raise ValueError("Insecure development cookies require a loopback origin allowlist.")
-        return cls(origins, cookie == "true", values.get("APP_AUTH_MODE") == "local")
+        managed = values.get("APP_AUTH_MODE") == "supabase"
+        if environment == "production" and (not managed or cookie != "true" or not origins
+                                              or any(not origin.startswith("https://") for origin in origins)):
+            raise ValueError("Production startup requires configured managed identity and secure HTTPS origins.")
+        return cls(origins, cookie == "true", values.get("APP_AUTH_MODE") == "local", managed,
+                   environment == "production")
 
 class ApiSecurity:
-    def __init__(self, app, origins):
+    def __init__(self, app, origins, production=False):
         self.app = app
         self.origins = origins
+        self.production = production
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
@@ -81,6 +87,10 @@ class ApiSecurity:
                 if started:
                     raise
                 await problem(503, "service_unavailable", "An unexpected service error occurred.")(scope, incoming, prevent_caching)
+
+        if self.production and path not in {"/health", "/ready"} and scope["scheme"] != "https":
+            await problem(403, "https_required", "Use HTTPS.")(scope, receive, prevent_caching)
+            return
 
         if scope["method"] in {"GET", "HEAD", "OPTIONS"}:
             await dispatch(receive)

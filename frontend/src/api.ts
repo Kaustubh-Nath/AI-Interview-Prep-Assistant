@@ -253,6 +253,24 @@ export class ApiError extends Error {
     super(message);
   }
 }
+let refreshPending: Promise<boolean> | undefined;
+
+function refreshSession() {
+  refreshPending ??= fetch(base + "/auth/refresh", {
+    method: "POST",
+    credentials: "include",
+    headers: { "X-Interview-CSRF": "1" },
+  })
+    .then(
+      (response) => response.ok,
+      () => false,
+    )
+    .finally(() => {
+      refreshPending = undefined;
+    });
+  return refreshPending;
+}
+
 async function request(
   path: string,
   method = "GET",
@@ -262,13 +280,23 @@ async function request(
   const headers = new Headers();
   if (method !== "GET") headers.set("X-Interview-CSRF", "1");
   if (body !== undefined) headers.set("Content-Type", "application/json");
-  const response = await fetch(base + path, {
+  const options: RequestInit = {
     method,
     headers,
     credentials: "include",
     signal,
     body: body === undefined ? undefined : JSON.stringify(body),
-  });
+  };
+  let response = await fetch(base + path, options);
+  if (
+    response.status === 401 &&
+    method === "GET" &&
+    (path === "/auth/me" || !path.startsWith("/auth/")) &&
+    !signal?.aborted &&
+    (await refreshSession())
+  ) {
+    response = await fetch(base + path, options);
+  }
   if (!response.ok) {
     const payload = await response.json().catch(() => null);
     if (response.status === 401 && !path.startsWith("/auth/")) {

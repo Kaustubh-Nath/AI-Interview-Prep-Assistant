@@ -12,3 +12,5 @@ psycopg[binary]>=3.2,<4
 argon2-cffi>=23.1,<26
 fastapi>=0.136.1,<0.137
 uvicorn>=0.34,<1
+httpx==0.28.1
+cryptography>=50,<51

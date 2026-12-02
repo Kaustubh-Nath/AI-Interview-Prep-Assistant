@@ -13,7 +13,7 @@ def context(request: Request):
 
 def auth_context(request: Request):
     state = context(request)
-    if not state.config.local_auth:
+    if not (state.config.local_auth or state.config.managed_auth):
         raise HTTPException(503, "Local development authentication is disabled.")
     return state
 

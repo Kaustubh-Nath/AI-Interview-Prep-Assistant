@@ -113,7 +113,7 @@ class LocalAuthentication:
         normalized = self._email(email)
         self._allow("login", normalized or "invalid address")
         with self.db.transaction() as session:
-            user = session.scalar(select(User).where(User.email == normalized)) if normalized else None
+            user = session.scalar(select(User).where(User.email == normalized, User.managed_subject.is_(None))) if normalized else None
         encoded = user.password_hash if user else self._dummy
         if not 12 <= len(password) <= 512 or not self._verify(password, encoded) or user is None:
             raise AuthenticationError(_GENERIC)
@@ -133,6 +133,7 @@ class LocalAuthentication:
             raise AuthenticationError(_SESSION_ERROR)
         user = session.scalar(select(User).join(AuthSession, AuthSession.owner_id == User.id).where(
             AuthSession.token_hash == _digest(token), AuthSession.expires_at > self.clock(),
+            User.managed_subject.is_(None),
         ))
         if user is None:
             raise AuthenticationError(_SESSION_ERROR)
