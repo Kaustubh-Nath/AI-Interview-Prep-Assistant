@@ -7,6 +7,13 @@ from starlette.responses import JSONResponse
 
 COOKIE = "interview_session"
 MAX_BODY = 256 * 1024
+LOOPBACK = {"localhost", "127.0.0.1", "::1"}
+API_HEADERS = (
+    (b"x-content-type-options", b"nosniff"),
+    (b"x-frame-options", b"DENY"),
+    (b"referrer-policy", b"no-referrer"),
+    (b"content-security-policy", b"default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"),
+)
 
 def problem(status, code, message):
     return JSONResponse({"error": {"code": code, "message": message}}, status_code=status,
@@ -20,6 +27,14 @@ class ApiSettings:
 
     @classmethod
     def from_values(cls, values):
+        environment = values.get("APP_ENV", "development")
+        if environment not in {"development", "production"}:
+            raise ValueError("APP_ENV must be development or production.")
+        if environment == "production":
+            raise ValueError("Production startup requires a configured and verified managed identity provider.")
+        cookie = values.get("API_SECURE_COOKIE", "true")
+        if cookie not in {"true", "false"}:
+            raise ValueError("API_SECURE_COOKIE must be true or false.")
         default = cls()
         raw = values.get("API_ALLOWED_ORIGINS")
         origins = default.origins if raw is None else tuple(part.strip() for part in raw.split(",") if part.strip())
@@ -29,8 +44,9 @@ class ApiSettings:
                     or parsed.username is not None or parsed.password is not None
                     or "*" in origin or parsed.path or parsed.query or parsed.fragment):
                 raise ValueError("API_ALLOWED_ORIGINS must contain exact HTTP origins.")
-        return cls(origins, values.get("API_SECURE_COOKIE", "true").lower() != "false",
-                   values.get("APP_AUTH_MODE") == "local")
+        if cookie == "false" and (not origins or any(urlsplit(origin).hostname not in LOOPBACK for origin in origins)):
+            raise ValueError("Insecure development cookies require a loopback origin allowlist.")
+        return cls(origins, cookie == "true", values.get("APP_AUTH_MODE") == "local")
 
 class ApiSecurity:
     def __init__(self, app, origins):
@@ -43,13 +59,19 @@ class ApiSecurity:
             return
 
         started = False
+        path = scope["path"]
+        private_response = path == "/api/v1" or path.startswith("/api/v1/") or path in {"/health", "/ready"}
 
         async def prevent_caching(message):
             nonlocal started
             if message["type"] == "http.response.start":
                 started = True
-                if not any(key == b"cache-control" for key, _ in message.get("headers", [])):
-                    message.setdefault("headers", []).append((b"cache-control", b"no-store"))
+                headers = message.setdefault("headers", [])
+                if private_response:
+                    headers[:] = [(key, value) for key, value in headers if key != b"cache-control"]
+                    headers.extend(API_HEADERS)
+                if not any(key == b"cache-control" for key, _ in headers):
+                    headers.append((b"cache-control", b"no-store"))
             await send(message)
 
         async def dispatch(incoming):
@@ -58,7 +80,7 @@ class ApiSecurity:
             except Exception:
                 if started:
                     raise
-                await problem(503, "service_unavailable", "An unexpected service error occurred.")(scope, incoming, send)
+                await problem(503, "service_unavailable", "An unexpected service error occurred.")(scope, incoming, prevent_caching)
 
         if scope["method"] in {"GET", "HEAD", "OPTIONS"}:
             await dispatch(receive)
@@ -66,7 +88,7 @@ class ApiSecurity:
         headers = Headers(scope=scope)
         origin = headers.get("origin")
         if headers.get("x-interview-csrf") != "1" or (origin is not None and origin not in self.origins):
-            await problem(403, "csrf_check_failed", "Send the CSRF header from an allowed origin.")(scope, receive, send)
+            await problem(403, "csrf_check_failed", "Send the CSRF header from an allowed origin.")(scope, receive, prevent_caching)
             return
         body = bytearray()
         while True:
@@ -75,7 +97,7 @@ class ApiSecurity:
                 return
             body.extend(message.get("body", b""))
             if len(body) > MAX_BODY:
-                await problem(413, "request_too_large", "The request body exceeds 256 KiB.")(scope, receive, send)
+                await problem(413, "request_too_large", "The request body exceeds 256 KiB.")(scope, receive, prevent_caching)
                 return
             if not message.get("more_body"):
                 break

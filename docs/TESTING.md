@@ -153,3 +153,12 @@ For a manual check, complete a synthetic Mock Interview or finalize Practice wit
 - TypeScript strict checking, ESLint and the Vite production build passed. Rollup reported two annotation placement warnings in the Zod package.
 - Backend: all 228 tests passed in 44.82 seconds using Python 3.12.10 and the Phase 7 workspace runtime fallback. The same 262 dependency warnings were reported. SQLite and the Phase 7 schema were used, with Groq mocked.
 - Chromium: local FastAPI and Vite verified registration, sign-in, protected navigation, a confirmed profile with a catalogue and custom skill, reload restoration, a dark dashboard, Simulation setup consent, personal data download, sign-out and mobile layout. Inspected desktop light, desktop dark and mobile light screenshots. Live Groq generation was not exercised in the browser.
+
+## Phase 9 verification
+
+- Patched CPython 3.12.10 environment: **232 backend tests passed, one skipped** in 44.72 seconds. This retains the 228-test baseline and adds four API security cases. The skipped case requires a fresh disposable PostgreSQL database. Two dependency deprecation warnings remained.
+- Targeted API and PostgreSQL selection: 19 passed, one skipped. No PostgreSQL runtime or database migration was executed on a live PostgreSQL instance.
+- Frontend: **11 tests passed**, with strict TypeScript, ESLint and production build passing. The existing Zod build warnings remained.
+- Chromium via the actual Vite API proxy and disposable SQLite verified registration, sign-in and sign-out, profile edits, predefined and custom skills, preference changes, draft restoration after reload, isolated accounts, private reports, roadmap progress and deletion. Live Groq covered the job and Practice flows and both Mock Interview modes. One initial Mock request hit a provider rate limit. The separate bounded Mock run completed. Automated mocks still cover isolated failure paths and adaptive policy branches.
+- The browser accessibility sample confirmed keyboard order, sign-in labels, no horizontal overflow at 390 pixels, and primary button contrast of 7.68:1 in light mode and 8.05:1 in dark mode. This was a targeted check rather than a full accessibility audit. The owner has not yet approved the Stitch visuals.
+- SQLite migrations reached `phase7_0001` with no drift. No production HTTPS, real PostgreSQL, managed identity or production load claims follow from these tests.

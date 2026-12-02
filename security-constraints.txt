@@ -1,0 +1,5 @@
+# Minimum versions that close the Phase 9 PyPI advisory findings.
+certifi>=2026.10.18
+GitPython>=3.2.1
+pillow>=13.0.0
+urllib3>=2.8.0

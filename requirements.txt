@@ -1,4 +1,5 @@
-streamlit==1.60.0
+-c security-constraints.txt
+streamlit==1.67.0
 groq==1.6.0
 python-dotenv==1.2.2
 pydantic==2.13.4

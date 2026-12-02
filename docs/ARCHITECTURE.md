@@ -280,3 +280,7 @@ HTTP handlers are synchronous and use the framework's worker threads for databas
 ## Phase 8 client boundary
 
 React Router provides shared public and authenticated navigation. Feature pages use TanStack Query and a typed fetch client. The browser receives public API responses while FastAPI controls authorization, interview state, adaptive decisions and provider calls. Vite uses a same-host development proxy. Streamlit remains a separate interface. [Frontend design and component flow](FRONTEND_DESIGN.md)
+
+## Phase 9 release boundary
+
+Production is proposed as a same-origin browser-to-API proxy. Managed identity will resolve to internal owners after provider approval. Until then, the FastAPI production mode rejects startup and the existing Argon2id login is for local development. Private API responses have a restrictive CSP and no-store behavior. See [production readiness](PRODUCTION_READINESS.md).

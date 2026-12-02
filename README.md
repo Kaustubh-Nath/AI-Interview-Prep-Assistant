@@ -170,3 +170,7 @@ npm.cmd run dev -- --strictPort
 ```
 
 Open `http://127.0.0.1:5173`. Use the same hostname for development URLs. Vite proxies `/api` to port 8000. Set `API_PROXY_TARGET` for a different development backend or `VITE_API_BASE_URL` to override the browser-visible base, including `/api/v1`. Keep Groq keys in the backend environment. The insecure cookie setting is for HTTP loopback only. Run `npm.cmd test`, `npm.cmd run typecheck`, `npm.cmd run lint`, or `npm.cmd run build` from `frontend/`. See the [frontend design and screen mapping](docs/FRONTEND_DESIGN.md).
+
+## Phase 9 release preparation
+
+See the [production readiness guide](docs/PRODUCTION_READINESS.md) for the rebuilt Windows environment, local startup, disposable PostgreSQL verification and release gates.

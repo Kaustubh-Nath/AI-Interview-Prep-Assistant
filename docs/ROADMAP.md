@@ -40,11 +40,10 @@ Phase 7 adds the versioned development API and database-backed active interview 
 
 Phase 8 integrates the supplied Stitch layouts and the FastAPI development contract. Full-stack security and performance verification is future work. [Frontend design](FRONTEND_DESIGN.md)
 
-## Proposed development sequence after Phase 8
+## Phase 9 ? Full-stack integration and production readiness
 
-| Phase | Scope |
-| --- | --- |
-| 9 | Full-stack Integration, Security, Performance Optimization and Final Testing |
-| 10 | Production Deployment and Academic Project Documentation |
+Local integration, development environment repair, security and release preparation are authorized. Managed identity, real PostgreSQL runtime, and HTTPS staging verification remain release gates. See [production readiness](PRODUCTION_READINESS.md).
 
-Phases 9 and 10 are proposed future work and each requires separate authorization. Retain Streamlit for development and testing where practical. During Phases 5 and 6, keep core services reusable outside Streamlit so the future REST API can expose them without duplicating business logic.
+## Phase 10 ? Production deployment and academic documentation
+
+Proposed future work. Start after the release gates and separate owner authorization. Retain Streamlit for development and testing where practical.

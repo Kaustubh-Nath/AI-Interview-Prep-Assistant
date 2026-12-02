@@ -346,3 +346,48 @@ def test_archive_failure_rolls_back_and_allows_finalize_retry(web, monkeypatch):
     assert mutate(browser, active, "finalize").json()["status"] == "Finalized"
     assert browser.get(BASE + "/history").json()["total"] == 1
     assert ai.calls == 1
+
+
+def test_production_mode_fails_closed_without_managed_identity(monkeypatch):
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("APP_AUTH_MODE", "local")
+    with pytest.raises(ValueError, match="managed identity"):
+        create_app()
+
+
+def test_insecure_cookie_configuration_requires_loopback():
+    with pytest.raises(ValueError, match="loopback"):
+        ApiSettings.from_values({
+            "API_ALLOWED_ORIGINS": "https://frontend.example.invalid",
+            "API_SECURE_COOKIE": "false",
+        })
+    assert ApiSettings.from_values({"API_SECURE_COOKIE": "false"}).secure_cookie is False
+    assert ApiSettings.from_values({}).secure_cookie is True
+
+
+def test_private_response_headers_apply_to_success_and_rejections(web):
+    browser, _ = web
+    for result in (
+        browser.get("/health"),
+        browser.get(BASE + "/profile"),
+        browser.post(BASE + "/auth/register", headers={"X-Interview-CSRF": ""}, json={}),
+        browser.post(BASE + "/auth/register", content=b"x" * (MAX_BODY + 1)),
+    ):
+        assert result.headers["cache-control"] == "no-store"
+        assert result.headers["x-content-type-options"] == "nosniff"
+        assert result.headers["x-frame-options"] == "DENY"
+        assert result.headers["referrer-policy"] == "no-referrer"
+        assert "frame-ancestors 'none'" in result.headers["content-security-policy"]
+    assert "content-security-policy" not in browser.get("/docs").headers
+
+def test_secure_session_cookie_attributes(database):
+    app = create_app(ApiSettings(local_auth=True), database.engine.url)
+    with TestClient(app, base_url="https://testserver", headers={"X-Interview-CSRF": "1"}) as browser:
+        credentials = {"email": "cookie@example.test", "password": PASSWORD}
+        assert browser.post(BASE + "/auth/register", json=credentials).status_code == 204
+        result = browser.post(BASE + "/auth/login", json=credentials)
+        assert result.status_code == 200
+        attributes = result.headers["set-cookie"].lower().split("; ")
+        assert {"secure", "httponly", "samesite=lax", "path=/api/v1"} <= set(attributes)
+        assert browser.get(BASE + "/auth/me").status_code == 200
+        assert browser.get("http://testserver" + BASE + "/auth/me").status_code == 401
